@@ -1,4 +1,4 @@
-const CACHE_NAME = 'al-hidayah-v9';
+const CACHE_NAME = 'al-hidayah-v10';
 const ASSETS = [
   './',
   './index.html',

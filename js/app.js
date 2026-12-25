@@ -477,14 +477,26 @@ function updateTimeDisplay() {
 
   if (hijriElem) {
     try {
-      const hijriFormatter = new Intl.DateTimeFormat('bn-BD-u-ca-islamic', {
+      const hijriMonthsBn = [
+        'মুহাররম', 'সফর', 'রবিউল আউয়াল', 'রবিউস সানি',
+        'জুমাদাল উলা', 'জুমাদাস সানি', 'রজব', 'শাবান',
+        'রমজান', 'শাওয়াল', 'জিলকদ', 'জিলহজ'
+      ];
+      const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
         day: 'numeric',
-        month: 'long',
+        month: 'numeric',
         year: 'numeric'
-      });
-      hijriElem.textContent = hijriFormatter.format(now);
+      }).formatToParts(now);
+      const hDay = parseInt(parts.find(p => p.type === 'day')?.value || '', 10);
+      const hMonth = parseInt(parts.find(p => p.type === 'month')?.value || '', 10);
+      const hYear = parseInt(parts.find(p => p.type === 'year')?.value || '', 10);
+      if (hDay && hMonth >= 1 && hMonth <= 12 && hYear) {
+        hijriElem.textContent = `${toBengaliNumber(hDay)} ${hijriMonthsBn[hMonth - 1]} ${toBengaliNumber(hYear)} হিজরি`;
+      } else {
+        hijriElem.textContent = 'হিজরি ক্যালেন্ডার';
+      }
     } catch (e) {
-      hijriElem.textContent = "হিজরি ক্যালেন্ডার";
+      hijriElem.textContent = 'হিজরি ক্যালেন্ডার';
     }
   }
 
