@@ -1,4 +1,4 @@
-# আল-হেদায়াহ (Al-Hidayah) — Islamic Assistant PWA
+# Islamic Life App (আল-হেদায়াহ) — Islamic Assistant PWA
 
 A 100% responsive, offline-ready Bengali & English Islamic Assistant Progressive Web App.
 
