@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b131e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Al-Hidayah (আল-হেদায়াহ) - A premium Islamic Assistant Web App in Bengali featuring customizable prayer times, Auto GPS, Qibla compass, Quran & Dua search, Tahajjud alarms, Thursday fasting alerts, and Tasbih counter." />
+  <title>আল-হেদায়াহ - ইসলামিক জীবন সঙ্গী</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕌</text></svg>" />
+  <!-- Google Fonts: Hind Siliguri (Bengali), Outfit (Headers) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app-container">
+    <!-- Sidebar Drawer -->
+    <aside id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-group">
+          <span class="logo-icon">🕌</span>
+          <h2>আল-<span class="highlight">হেদায়াহ</span></h2>
+        </div>
+        <button id="close-sidebar-btn" class="close-sidebar-btn" title="মেনু বন্ধ করুন">&times;</button>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" data-target="salah">
+          <span class="icon">⏰</span> সালাতের সময়সূচী
+        </button>
+        <button class="nav-btn" data-target="surahs">
+          <span class="icon">📜</span> পবিত্র সূরাসমূহ (৪টি)
+        </button>
+        <button class="nav-btn" data-target="quran114">
+          <span class="icon">📚</span> কুরআন ১১৪ সূরা
+        </button>
+        <button class="nav-btn" data-target="qibla">
+          <span class="icon">🧭</span> কিবলা কম্পাস
+        </button>
+        <button class="nav-btn" data-target="tahajjud">
+          <span class="icon">🌌</span> তাহাজ্জুদ অ্যালার্ম
+        </button>
+        <button class="nav-btn" data-target="fasting">
+          <span class="icon">📅</span> বৃহস্পতিবারের রোজা
+        </button>
+        <button class="nav-btn" data-target="tasbih">
+          <span class="icon">📿</span> ডিজিটাল তাসবিহ
+        </button>
+        <button class="nav-btn" data-target="duas">
+          <span class="icon">📖</span> দোয়া ও হাদিস
+        </button>
+        <button class="nav-btn" data-target="search">
+          <span class="icon">🔍</span> কুরআন ও দোয়া সার্চ
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="reset-settings-btn" class="btn-text">ডিফল্ট সেটিং রিসেট</button>
+        <p class="app-credits">ইসলামিক জীবন সঙ্গী © ২০২৬</p>
+      </div>
+    </aside>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- Main Content Grid -->
+    <main id="main-content">
+      <!-- Topbar Header stats -->
+      <header class="top-bar">
+        <button id="hamburger-menu" class="hamburger-btn">☰</button>
+        <div class="header-welcome">
+          <h1 id="bengali-time">সালামু আলাইকুম</h1>
+          <p id="hijri-date-str">লোডিং হিজরি তারিখ...</p>
+          <div class="location-widget" id="location-widget" style="cursor: pointer; font-size: 0.85rem; color: var(--accent-emerald); margin-top: 0.25rem;" title="অটো লোকেশন আপডেট করতে ক্লিক করুন">
+            📍 <span id="current-location-name">ঢাকা, বাংলাদেশ</span> (অটো জিপিএস 🔄)
+          </div>
+        </div>
+        <div class="stats-container">
+          <div class="stat-card" id="active-alarm-stat" style="display: none;">
+            <span class="stat-icon alarm-pulsing">🔔</span>
+            <div class="stat-info">
+              <span class="stat-value text-gold" id="ringing-prayer-name">অ্যালার্ম বাজছে</span>
+              <button class="stop-alarm-btn" id="stop-alarm-btn">বন্ধ করুন 🛑</button>
+            </div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon">📅</span>
+            <div class="stat-info">
+              <span class="stat-value" id="current-gregorian-date">০৩ নভেম্বর, ২০২৬</span>
+              <span class="stat-label">ইংরেজি তারিখ</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon">📿</span>
+            <div class="stat-info">
+              <span class="stat-value" id="total-tasbih-count">০</span>
+              <span class="stat-label">আজকের মোট জিকির</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <div class="views-wrapper">
+        
+        <!-- VIEW: PRAYER TIMES (SALAH) -->
+        <section id="view-salah" class="app-view active">
+          <!-- Today in Islam / আজকের তাৎপর্য (Auto-updates daily, Bilingual BN/EN) -->
+          <div id="today-islam-card" class="today-islam-card" aria-live="polite"></div>
+
+          <div class="view-header">
+            <h3>৫ ওয়াক্ত সালাতের সময়সূচী</h3>
+            <p>আপনার এলাকার সালাতের সঠিক সময় অনুযায়ী পরিবর্তন করুন অথবা অটো জিপিএস ব্যবহার করুন।</p>
+          </div>
+
+          <div class="next-prayer-banner" id="next-prayer-banner">
+            <div class="banner-content">
+              <span class="banner-label">পরবর্তী সালাত:</span>
+              <h2 id="next-prayer-name">লোডিং...</h2>
+              <p id="next-prayer-countdown">০০ ঘণ্টা ০০ মিনিট বাকি</p>
+            </div>
+          </div>
+
+          <div class="salah-cards-list">
+            <!-- Fajr -->
+            <div class="salah-card" data-prayer="fajr">
+              <div class="salah-info">
+                <span class="salah-icon">🌅</span>
+                <div>
+                  <h4 class="salah-name">ফজর (Fajr)</h4>
+                  <p class="salah-label">ভোর ও সকালের সালাত</p>
+                </div>
+              </div>
+              <div class="salah-settings">
+                <div class="time-input-group">
+                  <label>সময় সেট করুন:</label>
+                  <input type="time" class="prayer-time-picker" data-prayer="fajr" value="04:55" />
+                </div>
+                <div class="ringtone-select-group">
+                  <label>রিংটোন:</label>
+                  <select class="prayer-ringtone-select" data-prayer="fajr">
+                    <option value="adhan">আজান (সিন্থেটিক)</option>
+                    <option value="chime" selected>সফট চিমস</option>
+                    <option value="bell">ইকো বেল</option>
+                    <option value="beep">বিপ অ্যালার্ম</option>
+                  </select>
+                </div>
+                <div class="toggle-control">
+                  <label class="switch">
+                    <input type="checkbox" class="prayer-alarm-toggle" data-prayer="fajr" checked />
+                    <span class="slider round"></span>
+                  </label>
+                  <span class="toggle-status">চালু</span>
+                </div>
+                <button class="test-tone-btn circle-btn" title="রিংটোন পরীক্ষা করুন">🔊</button>
+              </div>
+            </div>
+
+            <!-- Dhuhr -->
+            <div class="salah-card" data-prayer="dhuhr">
+              <div class="salah-info">
+                <span class="salah-icon">☀️</span>
+                <div>
+                  <h4 class="salah-name">যোহর (Dhuhr)</h4>
+                  <p class="salah-label">দুপুরের সালাত</p>
+                </div>
+              </div>
+              <div class="salah-settings">
+                <div class="time-input-group">
+                  <label>সময় সেট করুন:</label>
+                  <input type="time" class="prayer-time-picker" data-prayer="dhuhr" value="12:00" />
+                </div>
+                <div class="ringtone-select-group">
+                  <label>রিংটোন:</label>
+                  <select class="prayer-ringtone-select" data-prayer="dhuhr">
+                    <option value="adhan">আজান (সিন্থেটিক)</option>
+                    <option value="chime" selected>সফট চিমস</option>
+                    <option value="bell">ইকো বেল</option>
+                    <option value="beep">বিপ অ্যালার্ম</option>
+                  </select>
+                </div>
+                <div class="toggle-control">
+                  <label class="switch">
+                    <input type="checkbox" class="prayer-alarm-toggle" data-prayer="dhuhr" checked />
+                    <span class="slider round"></span>
+                  </label>
+                  <span class="toggle-status">চালু</span>
+                </div>
+                <button class="test-tone-btn circle-btn" title="রিংটোন পরীক্ষা করুন">🔊</button>
+              </div>
+            </div>
+
+            <!-- Asr -->
+            <div class="salah-card" data-prayer="asr">
+              <div class="salah-info">
+                <span class="salah-icon">🌤️</span>
+                <div>
+                  <h4 class="salah-name">আসর (Asr)</h4>
+                  <p class="salah-label">বিকেলের সালাত</p>
+                </div>
+              </div>
+              <div class="salah-settings">
+                <div class="time-input-group">
+                  <label>সময় সেট করুন:</label>
+                  <input type="time" class="prayer-time-picker" data-prayer="asr" value="15:45" />
+                </div>
+                <div class="ringtone-select-group">
+                  <label>রিংটোন:</label>
+                  <select class="prayer-ringtone-select" data-prayer="asr">
+                    <option value="adhan">আজান (সিন্থেটিক)</option>
+                    <option value="chime" selected>সফট চিমস</option>
+                    <option value="bell">ইকো বেল</option>
+                    <option value="beep">বিপ অ্যালার্ম</option>
+                  </select>
+                </div>
+                <div class="toggle-control">
+                  <label class="switch">
+                    <input type="checkbox" class="prayer-alarm-toggle" data-prayer="asr" checked />
+                    <span class="slider round"></span>
+                  </label>
+                  <span class="toggle-status">চালু</span>
+                </div>
+                <button class="test-tone-btn circle-btn" title="রিংটোন পরীক্ষা করুন">🔊</button>
+              </div>
+            </div>
+
+            <!-- Maghrib -->
+            <div class="salah-card" data-prayer="maghrib">
+              <div class="salah-info">
+                <span class="salah-icon">🌇</span>
+                <div>
+                  <h4 class="salah-name">মাগরিব (Maghrib)</h4>
+                  <p class="salah-label">সূর্যাস্তের সালাত</p>
+                </div>
+              </div>
+              <div class="salah-settings">
+                <div class="time-input-group">
+                  <label>সময় সেট করুন:</label>
+                  <input type="time" class="prayer-time-picker" data-prayer="maghrib" value="17:25" />
+                </div>
+                <div class="ringtone-select-group">
+                  <label>রিংটোন:</label>
+                  <select class="prayer-ringtone-select" data-prayer="maghrib">
+                    <option value="adhan">আজান (সিন্থেটিক)</option>
+                    <option value="chime" selected>সফট চিমস</option>
+                    <option value="bell">ইকো বেল</option>
+                    <option value="beep">বিপ অ্যালার্ম</option>
+                  </select>
+                </div>
+                <div class="toggle-control">
+                  <label class="switch">
+                    <input type="checkbox" class="prayer-alarm-toggle" data-prayer="maghrib" checked />
+                    <span class="slider round"></span>
+                  </label>
+                  <span class="toggle-status">চালু</span>
+                </div>
+                <button class="test-tone-btn circle-btn" title="রিংটোন পরীক্ষা করুন">🔊</button>
+              </div>
+            </div>
+
+            <!-- Isha -->
+            <div class="salah-card" data-prayer="isha">
+              <div class="salah-info">
+                <span class="salah-icon">🌃</span>
+                <div>
+                  <h4 class="salah-name">ইশা (Isha)</h4>
+                  <p class="salah-label">রাতের সালাত</p>
+                </div>
+              </div>
+              <div class="salah-settings">
+                <div class="time-input-group">
+                  <label>সময় সেট করুন:</label>
+                  <input type="time" class="prayer-time-picker" data-prayer="isha" value="18:45" />
+                </div>
+                <div class="ringtone-select-group">
+                  <label>রিংটোন:</label>
+                  <select class="prayer-ringtone-select" data-prayer="isha">
+                    <option value="adhan">আজান (সিন্থেটিক)</option>
+                    <option value="chime" selected>সফট চিমস</option>
+                    <option value="bell">ইকো বেল</option>
+                    <option value="beep">বিপ অ্যালার্ম</option>
+                  </select>
+                </div>
+                <div class="toggle-control">
+                  <label class="switch">
+                    <input type="checkbox" class="prayer-alarm-toggle" data-prayer="isha" checked />
+                    <span class="slider round"></span>
+                  </label>
+                  <span class="toggle-status">চালু</span>
+                </div>
+                <button class="test-tone-btn circle-btn" title="রিংটোন পরীক্ষা করুন">🔊</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SURAHS (YA-SIN & AR-RAHMAN) -->
+        <section id="view-surahs" class="app-view">
+          <div class="view-header">
+            <h3>পবিত্র সূরা তিলাওয়াত ও বাংলা অর্থ</h3>
+            <p>সূরা ইয়াসিন (৮৩), আর-রহমান (৭৮), আল-কাহফ (১১০) ও আল-মুলক (৩০) — আরবি, বাংলা উচ্চারণ ও বাংলা অনুবাদসহ (অফলাইন সাপোর্টেড)।</p>
+          </div>
+
+          <div class="surah-switcher" role="tablist" aria-label="সূরা নির্বাচন করুন">
+            <button class="surah-tab-btn active" data-surah="yasin" role="tab" aria-selected="true">
+              <span class="st-ar">يس</span>
+              <span class="st-bn">সূরা ইয়াসিন (৩৬)</span>
+              <small>৮৩ আয়াত</small>
+            </button>
+            <button class="surah-tab-btn" data-surah="rahman" role="tab" aria-selected="false">
+              <span class="st-ar">الرحمن</span>
+              <span class="st-bn">সূরা আর-রহমান (৫৫)</span>
+              <small>৭৮ আয়াত</small>
+            </button>
+            <button class="surah-tab-btn" data-surah="kahf" role="tab" aria-selected="false">
+              <span class="st-ar">الكهف</span>
+              <span class="st-bn">সূরা আল-কাহফ (১৮)</span>
+              <small>১১০ আয়াত</small>
+            </button>
+            <button class="surah-tab-btn" data-surah="mulk" role="tab" aria-selected="false">
+              <span class="st-ar">الملك</span>
+              <span class="st-bn">সূরা আল-মুলক (৬৭)</span>
+              <small>৩০ আয়াত</small>
+            </button>
+          </div>
+
+          <div class="surah-banner" id="surah-banner">
+            <h2 class="surah-bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</h2>
+            <p class="surah-virtue" id="surah-virtue-text">কুরআনের হৃদয় (Heart of the Quran) • মাক্কী সূরা • ৮৩ আয়াত</p>
+            <div class="surah-ref-links">
+              <a id="surah-source-link" href="https://www.alqurans.com/ya-sin.html" target="_blank" rel="noopener noreferrer" class="surah-source-pill">
+                মূল সূত্র: alqurans.com ↗
+              </a>
+              <button type="button" id="surah-jump-bookmark" class="surah-source-pill hidden">
+                📌 শেষ পড়া আয়াতে যান
+              </button>
+            </div>
+          </div>
+
+          <div class="surah-toolbar">
+            <button type="button" class="toolbar-chip active" id="surah-play-all-btn">▶ পুরো সূরা শুনুন</button>
+            <button type="button" class="toolbar-chip active" id="toggle-surah-autonext">অটো নেক্সট</button>
+            <select id="surah-qari-select" class="qari-select" aria-label="ক্বারী নির্বাচন করুন">
+              <option value="ar.alafasy">ক্বারী: মিশারী আল-আফাসী</option>
+              <option value="ar.husary">ক্বারী: মাহমুদ আল-হুসারী</option>
+              <option value="ar.abdulbasitmurattal">ক্বারী: আব্দুল বাসিত</option>
+            </select>
+            <button type="button" class="toolbar-chip active" id="toggle-surah-bn">বাংলা অর্থ</button>
+            <button type="button" class="toolbar-chip active" id="toggle-surah-tr">বাংলা উচ্চারণ</button>
+            <div class="font-size-controls" aria-label="আরবি ফন্ট সাইজ">
+              <button type="button" class="toolbar-chip" id="surah-font-dec" title="ছোট করুন">A-</button>
+              <button type="button" class="toolbar-chip" id="surah-font-inc" title="বড় করুন">A+</button>
+            </div>
+            <div class="surah-jump-wrap">
+              <input type="number" id="surah-ayah-jump" min="1" max="83" placeholder="আয়াত নং" inputmode="numeric" />
+              <button type="button" class="toolbar-chip active" id="surah-ayah-jump-btn">যান</button>
+            </div>
+          </div>
+
+          <div id="surah-ayahs-container" class="surah-ayahs-list"></div>
+        </section>
+
+        <!-- VIEW: QURAN 114 SURAHS -->
+        <section id="view-quran114" class="app-view">
+          <div id="q114-list-wrap">
+            <div class="view-header">
+              <h3>আল-কুরআনুল কারীম — সম্পূর্ণ ১১৪ সূরা</h3>
+              <p>ইয়াসিন, আর-রহমান, আল-কাহফ ও আল-মুলকসহ ১১৪টি সূরার আরবি, বাংলা উচ্চারণ, বাংলা অর্থ ও আয়াত-ভিত্তিক অডিও। <a href="https://www.alqurans.com/sura.php" target="_blank" rel="noopener noreferrer" style="color: var(--accent-emerald);">মূল সূত্র: alqurans.com ↗</a></p>
+            </div>
+
+            <div class="q114-search-bar">
+              <input type="search" id="q114-search" placeholder="সূরার নাম বা নং লিখে খুঁজুন (যেমন: 1, ফাতিহা, Yaseen, মুলক...)" />
+            </div>
+
+            <div class="q114-filters">
+              <button type="button" class="toolbar-chip active" data-qfilter="all">সব (১১৪)</button>
+              <button type="button" class="toolbar-chip" data-qfilter="offline">অফলাইন সেভড</button>
+              <button type="button" class="toolbar-chip" data-qfilter="meccan">মাক্কী</button>
+              <button type="button" class="toolbar-chip" data-qfilter="medinan">মাদানী</button>
+            </div>
+
+            <div id="q114-grid" class="q114-grid"></div>
+          </div>
+
+          <div id="q114-reader-wrap" class="hidden">
+            <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.85rem;flex-wrap:wrap;">
+              <button type="button" class="toolbar-chip active" id="q114-back-btn">← ১১৪ সূরায় ফিরুন</button>
+              <div>
+                <h3 id="q114-r-title" style="color:var(--accent-gold);margin:0;">সূরা</h3>
+                <p id="q114-r-sub" style="font-size:0.82rem;color:var(--text-muted);margin:0;"></p>
+              </div>
+            </div>
+
+            <div class="surah-banner" id="q114-bismillah">
+              <h2 class="surah-bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</h2>
+            </div>
+
+            <div class="surah-toolbar">
+              <button type="button" class="toolbar-chip active" id="q114-play-all">▶ পুরো সূরা শুনুন</button>
+              <button type="button" class="toolbar-chip active" id="q114-autonext">অটো নেক্সট</button>
+              <select id="q114-qari" class="qari-select" aria-label="ক্বারী নির্বাচন করুন">
+                <option value="ar.alafasy">ক্বারী: মিশারী আল-আফাসী</option>
+                <option value="ar.husary">ক্বারী: মাহমুদ আল-হুসারী</option>
+                <option value="ar.abdulbasitmurattal">ক্বারী: আব্দুল বাসিত</option>
+              </select>
+              <button type="button" class="toolbar-chip active" id="q114-toggle-bn">বাংলা অর্থ</button>
+              <button type="button" class="toolbar-chip active" id="q114-toggle-tr">বাংলা উচ্চারণ</button>
+              <div class="font-size-controls">
+                <button type="button" class="toolbar-chip" id="q114-font-dec">A-</button>
+                <button type="button" class="toolbar-chip" id="q114-font-inc">A+</button>
+              </div>
+            </div>
+
+            <div id="q114-ayahs" class="surah-ayahs-list"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: QIBLA COMPASS -->
+        <section id="view-qibla" class="app-view">
+          <div class="view-header">
+            <h3>কিবলা দিক নির্ণয় (Qibla Direction)</h3>
+            <p>আপনার বর্তমান অবস্থান থেকে পবিত্র কাবা শরীফের সঠিক দিক ও কোণ জানুন।</p>
+          </div>
+
+          <div class="tahajjud-setup-panel" style="text-align: center; padding: clamp(1.2rem, 3vw, 2rem);">
+            <div id="qibla-status" style="margin-bottom: 1rem; font-size: 0.98rem; color: var(--accent-gold); line-height: 1.5;">
+              কম্পাস ও জিপিএস সক্রিয় করতে নিচের বাটনে ট্যাপ করুন
+            </div>
+
+            <div class="compass-wrapper" style="position: relative; width: 256px; height: 256px; margin: 0 auto 1.25rem auto; display: flex; justify-content: center; align-items: center;">
+              <!-- Fixed top phone pointer -->
+              <div style="position: absolute; top: -12px; left: 50%; transform: translateX(-50%); font-size: 1.25rem; color: var(--accent-emerald); z-index: 5; line-height: 1;">▼</div>
+              <div id="compass-dial" style="width: 100%; height: 100%; border-radius: 50%; border: 4px solid var(--accent-gold); position: relative; background: radial-gradient(circle, #1a3350 0%, #0d1e33 100%); transition: transform 0.15s ease-out, border-color 0.25s, box-shadow 0.25s; box-shadow: 0 0 25px rgba(229, 184, 105, 0.25);">
+                <!-- Cardinal labels -->
+                <span style="position: absolute; top: 8px; left: 50%; transform: translateX(-50%); font-size: 0.85rem; font-weight: 800; color: #f87171;">N</span>
+                <span style="position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">S</span>
+                <span style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">E</span>
+                <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">W</span>
+                <!-- Rotating Qibla needle group (rotated to qiblaAngle inside dial) -->
+                <div id="qibla-needle" style="position: absolute; inset: 0; transform: rotate(277.6deg); pointer-events: none;">
+                  <div style="position: absolute; top: 22px; left: 50%; transform: translateX(-50%); font-size: 1.85rem; line-height: 1;">🕋</div>
+                  <div style="position: absolute; top: 56px; left: 50%; width: 4px; height: 72px; background: linear-gradient(to bottom, var(--accent-emerald), var(--accent-gold)); transform: translateX(-50%); border-radius: 3px;"></div>
+                </div>
+                <!-- Center pivot -->
+                <div style="position: absolute; top: 50%; left: 50%; width: 14px; height: 14px; border-radius: 50%; background: var(--accent-gold); transform: translate(-50%, -50%); box-shadow: 0 0 8px rgba(0,0,0,0.5);"></div>
+              </div>
+            </div>
+
+            <div id="qibla-deg-text" style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.35rem; color: var(--text-main);">
+              উত্তর দিক থেকে কাবার কোণ: ২৭৮° (পশ্চিম-উত্তর-পশ্চিম)
+            </div>
+            <div id="qibla-heading-text" style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 1rem;">
+              আপনার দিক: ম্যানুয়াল / সেন্সর অপেক্ষায়
+            </div>
+
+            <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center; margin-bottom: 1.1rem;">
+              <button class="btn-primary" id="request-compass-btn">
+                কম্পাস ও জিপিএস সক্রিয় করুন 🧭
+              </button>
+            </div>
+
+            <div style="border-top: 1px dashed var(--border-subtle); padding-top: 1rem; margin-top: 0.5rem; text-align: left; max-width: 420px; margin-left: auto; margin-right: auto;">
+              <label for="qibla-city-select" style="display: block; font-size: 0.86rem; color: var(--text-muted); margin-bottom: 0.35rem;">📍 শহর নির্বাচন করুন (জিপিএস না চললে):</label>
+              <select id="qibla-city-select" style="width: 100%; margin-bottom: 0.9rem;">
+                <option value="23.8103,90.4125,ঢাকা">ঢাকা (Dhaka)</option>
+                <option value="22.3569,91.7832,চট্টগ্রাম">চট্টগ্রাম (Chattogram)</option>
+                <option value="24.8949,91.8687,সিলেট">সিলেট (Sylhet)</option>
+                <option value="24.3745,88.6042,রাজশাহী">রাজশাহী (Rajshahi)</option>
+                <option value="22.8456,89.5403,খুলনা">খুলনা (Khulna)</option>
+                <option value="22.7010,90.3535,বরিশাল">বরিশাল (Barishal)</option>
+                <option value="25.7439,89.2752,রংপুর">রংপুর (Rangpur)</option>
+                <option value="24.7471,90.4203,ময়মনসিংহ">ময়মনসিংহ (Mymensingh)</option>
+                <option value="21.4272,92.0058,কক্সবাজার">কক্সবাজার (Cox's Bazar)</option>
+                <option value="24.4829,91.7774,মৌলভীবাজার">মৌলভীবাজার (Moulvibazar)</option>
+                <option value="25.2048,55.2708,দুবাই">দুবাই (Dubai)</option>
+                <option value="24.7136,46.6753,রিয়াদ">রিয়াদ (Riyadh)</option>
+                <option value="51.5072,-0.1276,লন্ডন">লন্ডন (London)</option>
+                <option value="40.7128,-74.0060,নিউ ইয়র্ক">নিউ ইয়র্ক (New York)</option>
+              </select>
+
+              <label for="qibla-manual-heading" style="display: flex; justify-content: space-between; font-size: 0.84rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+                <span>ম্যানুয়াল কম্পাস টেস্ট (ফোনের মুখ কোন দিকে):</span>
+                <strong id="qibla-manual-val" style="color: var(--accent-gold);">০° (N)</strong>
+              </label>
+              <input type="range" id="qibla-manual-heading" min="0" max="359" value="0" style="width: 100%; accent-color: var(--accent-gold);" />
+              <div id="qibla-https-note" style="display: none; margin-top: 0.75rem; padding: 0.65rem 0.85rem; border-radius: 10px; background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.4); font-size: 0.8rem; color: var(--accent-gold); line-height: 1.45;">
+                ℹ️ <strong>টিপ:</strong> অটো জিপিএস ও লাইভ কম্পাস সেন্সরের জন্য সাইটটি <strong>HTTPS</strong> লিংকে খুলতে হয়। লোকাল <code>http://</code> লিংকে উপরের <strong>শহর নির্বাচন</strong> ও <strong>ম্যানুয়াল স্লাইডার</strong> ব্যবহার করুন — সূর্য/Google Maps দেখে উত্তর দিক (০°) মেলালেই <strong>🕋</strong> সঠিক কিবলা দেখাবে।
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: TAHAJJUD REMINDER -->
+        <section id="view-tahajjud" class="app-view">
+          <div class="view-header">
+            <h3>তাহাজ্জুদ সালাত রিমাইন্ডার</h3>
+            <p>শেষ রাতে তাহাজ্জুদ সালাত আদায়ের জন্য আপনার সুবিধাজনক সময়ে অ্যালার্ম সেট করুন।</p>
+          </div>
+
+          <div class="tahajjud-container">
+            <div class="tahajjud-status-card" id="tahajjud-status-card">
+              <span class="tahajjud-icon">🌌</span>
+              <h2 id="tahajjud-countdown">তাহাজ্জুদ অ্যালার্ম সক্রিয় আছে</h2>
+              <p>অ্যালার্মের সময়: <strong id="tahajjud-time-display">০৩:৩০ AM</strong></p>
+            </div>
+
+            <div class="tahajjud-setup-panel">
+              <div class="setup-section-title">⏰ অ্যালার্ম সেটিংস</div>
+              
+              <div class="input-row">
+                <div class="input-box">
+                  <label for="tahajjud-time-input">অ্যালার্মের সময় নির্ধারণ করুন:</label>
+                  <input type="time" id="tahajjud-time-input" value="03:30" />
+                </div>
+                
+                <div class="input-box">
+                  <label for="tahajjud-ringtone-select">রিংটোন নির্বাচন করুন:</label>
+                  <select id="tahajjud-ringtone-select">
+                    <option value="bell" selected>ইকো বেল (শান্ত সুর)</option>
+                    <option value="chime">সফট চিমস</option>
+                    <option value="beep">বিপ বিপ অ্যালার্ম</option>
+                    <option value="adhan">আজান (সিন্থেটিক)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="settings-actions">
+                <div class="toggle-box">
+                  <span class="toggle-label">তাহাজ্জুদ অ্যালার্ম চালু রাখুন:</span>
+                  <label class="switch">
+                    <input type="checkbox" id="tahajjud-alarm-toggle" checked />
+                    <span class="slider round"></span>
+                  </label>
+                </div>
+                <button class="btn-secondary" id="test-tahajjud-btn">🔊 রিংটোন পরীক্ষা করুন</button>
+                <button class="btn-primary" id="save-tahajjud-btn">সংরক্ষণ করুন 💾</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: THURSDAY FASTING (ROZA) -->
+        <section id="view-fasting" class="app-view">
+          <div class="view-header">
+            <h3>বৃহস্পতিবারের সুন্নাত রোজা</h3>
+            <p>প্রতি বৃহস্পতিবার রোজা রাখার প্রস্তুতি ও সতর্কবার্তা সেটিংস।</p>
+          </div>
+
+          <div class="fasting-alert-banner" id="fasting-alert-banner">
+            <span class="fasting-icon">🌟</span>
+            <div class="fasting-alert-content">
+              <h3 id="fasting-alert-title">পরবর্তী সুন্নাত রোজার প্রস্তুতি</h3>
+              <p id="fasting-alert-description">প্রতি বৃহস্পতিবার রোজা রাখা সুন্নাত। সেহরি ও ইফতারের সময় অ্যালার্ম বাজবে।</p>
+            </div>
+          </div>
+
+          <div class="fasting-grid">
+            <div class="fasting-card">
+              <span class="f-card-icon">🌅</span>
+              <h4>সেহরির সময়</h4>
+              <p class="f-card-time" id="fasting-sehri-time">ভোর ০৪:৫০ মিনিট</p>
+              <p class="f-card-desc">আজকের ফজরের সালাতের ৫ মিনিট আগে অ্যালার্ম বাজবে।</p>
+              <div class="toggle-control centered-toggle">
+                <label class="switch">
+                  <input type="checkbox" id="sehri-alarm-toggle" checked />
+                  <span class="slider round"></span>
+                </label>
+                <span class="toggle-text">সেহরি অ্যালার্ম চালু</span>
+              </div>
+            </div>
+
+            <div class="fasting-card">
+              <span class="f-card-icon">🌇</span>
+              <h4>ইফতারের সময়</h4>
+              <p class="f-card-time" id="fasting-iftar-time">সন্ধ্যা ০৫:২৫ মিনিট</p>
+              <p class="f-card-desc">মাগরিবের আজানের সাথে সাথে ইফতারের সংকেত বাজবে।</p>
+              <div class="toggle-control centered-toggle">
+                <label class="switch">
+                  <input type="checkbox" id="iftar-alarm-toggle" checked />
+                  <span class="slider round"></span>
+                </label>
+                <span class="toggle-text">ইফতার অ্যালার্ম চালু</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="fasting-tracker-box">
+            <h4>রোজার লগ বুক (Fasting Tracker)</h4>
+            <p>আপনার রোজা রাখার রেকর্ড সংরক্ষণ করুন এবং রুটিন তৈরি করুন।</p>
+            <div class="log-actions">
+              <button class="btn-primary" id="log-fast-btn">আমি আজ রোজা রেখেছি 🤲</button>
+              <button class="btn-secondary" id="clear-fast-logs-btn">লগ রিসেট</button>
+            </div>
+            <div class="logs-display">
+              মোট সম্পন্ন রোজা: <strong id="total-fasts-count" class="text-gold">০টি</strong>
+              <div class="fast-date-list" id="fast-date-list">
+                <span class="no-logs">এখনো কোনো রোজা রেকর্ড করা হয়নি।</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: DIGITAL TASBIH -->
+        <section id="view-tasbih" class="app-view">
+          <div class="view-header">
+            <h3>ডিজিটাল তাসবিহ কাউন্টার</h3>
+            <p>স্ক্রিনে বৃত্তের ভেতর ট্যাপ করে জিকির করুন। প্রতি ১০০ জিকির পূর্ণ হলে বিশেষ সংকেত বাজবে।</p>
+          </div>
+
+          <div class="dhikr-selector-box">
+            <label for="dhikr-select">জিকির নির্বাচন করুন:</label>
+            <select id="dhikr-select">
+              <option value="subhanallah">সুবহানাল্লাহ (Subhanallah)</option>
+              <option value="alhamdulillah">আলহামদুলিল্লাহ (Alhamdulillah)</option>
+              <option value="allahuakbar">আল্লাহু আকবার (Allahu Akbar)</option>
+              <option value="astaghfirullah">আস্তাগফিরুল্লাহ (Astaghfirullah)</option>
+              <option value="laillahaillallah">লা ইলাহা ইল্লাল্লাহ (La ilaha illallah)</option>
+            </select>
+            
+            <div class="dhikr-details" id="dhikr-details">
+              <h2 class="arabic-text" id="dhikr-arabic">سُبْحَانَ ٱللَّٰهِ</h2>
+              <p class="dhikr-trans">উচ্চারণ: সুবহানাল্লাহ</p>
+              <p class="dhikr-mean">অর্থ: আল্লাহ অতি পবিত্র</p>
+            </div>
+          </div>
+
+          <div class="tasbih-display-container">
+            <div class="tasbih-circle" id="tasbih-tap-area">
+              <span class="tap-helper-text">এখানে ট্যাপ করুন</span>
+              <h1 class="tasbih-count" id="tasbih-count-val">০</h1>
+              <span class="set-counter" id="tasbih-sets-val">সেট: ০ (১০০ সাইকেল)</span>
+            </div>
+          </div>
+
+          <div class="tasbih-controls">
+            <div class="tasbih-toggles">
+              <div class="toggle-control">
+                <label class="switch">
+                  <input type="checkbox" id="tasbih-sound-toggle" checked />
+                  <span class="slider round"></span>
+                </label>
+                <span class="toggle-text">ট্যাপ শব্দ</span>
+              </div>
+              <div class="toggle-control">
+                <label class="switch">
+                  <input type="checkbox" id="tasbih-vibrate-toggle" checked />
+                  <span class="slider round"></span>
+                </label>
+                <span class="toggle-text">ভাইব্রেশন</span>
+              </div>
+            </div>
+            <button class="btn-secondary" id="tasbih-reset-btn">🔄 কাউন্টার রিসেট</button>
+          </div>
+
+          <div class="tasbih-alert-info">
+            💡 <strong>বিশেষ সুবিধা:</strong> প্রতি ১০০ জিকির পূর্ণ হলে ডিভাইসটি কেঁপে উঠবে (Vibrate) এবং একটি মৃদু চিমস বাজবে।
+          </div>
+        </section>
+
+        <!-- VIEW: DUAS & HADITH -->
+        <section id="view-duas" class="app-view">
+          <div class="view-header">
+            <h3>দৈনিক প্রয়োজনীয় দোয়া ও হাদিস</h3>
+            <p>আপনার প্রতিদিনের আমলের জন্য প্রয়োজনীয় ১৩টি কুরআনি দোয়া এবং নির্ভরযোগ্য হাদিসের সংগ্রহ।</p>
+          </div>
+
+          <div class="hadith-card-box">
+            <div class="h-card-header">
+              <span class="h-icon">📜</span>
+              <h4>আজকের হাদিস</h4>
+            </div>
+            <p class="hadith-text" id="daily-hadith-text">"তোমাদের মধ্যে সেই ব্যক্তি সর্বোত্তম, যে কুরআন শিক্ষা করে এবং অন্যকে শিক্ষা দেয়।"</p>
+            <span class="hadith-source" id="daily-hadith-source">- সহীহ বুখারী, হাদিস নং ৫০২৭</span>
+            <button class="btn-secondary btn-small" id="next-hadith-btn" style="margin-top: 1rem; padding: 0.5rem 1rem;">অন্য হাদিস দেখুন 🔄</button>
+          </div>
+
+          <div class="duas-list-container">
+            <h4>🤲 প্রতিদিনের জন্য ১৩টি গুরুত্বপূর্ণ কুরআনি দোয়া ও জিকির</h4>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: -0.3rem; margin-bottom: 0.8rem;">আরবি • বাংলা উচ্চারণ • বাংলা অর্থ • কুরআনের সূত্র • কখন পড়বেন</p>
+
+            <!-- ১ -->
+            <div class="dua-item">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; flex-wrap: wrap; gap: 0.4rem;">
+                <h5 class="dua-title" style="margin: 0;">১. দুনিয়া ও আখিরাতের কল্যাণের দোয়া</h5>
+                <span style="background: rgba(229, 184, 105, 0.15); color: var(--accent-gold); font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--accent-gold);">বিশেষ গুরুত্বপূর্ণ</span>
+              </div>
+              <p class="dua-arabic">رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ</p>
+              <p class="dua-trans"><strong>উচ্চারণ:</strong> রাব্বানা আতিনা ফিদ্দুনইয়া হাসানাতাঁও ওয়া ফিল আখিরাতি হাসানাতাঁও ওয়া কিনা আযাবান্নার।</p>
+              <p class="dua-mean"><strong>অর্থ:</strong> হে আমাদের রব! আমাদের দুনিয়াতে কল্যাণ দান করুন, আখিরাতেও কল্যাণ দান করুন এবং আমাদের জাহান্নামের আগুন থেকে রক্ষা করুন।</p>
+              <div style="margin-top: 0.6rem; padding-top: 0.4rem; border-top: 1px dashed var(--border-subtle); display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem;">
+                <span style="color: var(--accent-gold);">📖 <strong>সূত্র:</strong> সূরা আল-বাকারা: ২০১</span>
+                <span style="color: var(--text-muted);">🕒 <strong>কখন পড়বেন:</strong> দুনিয়া ও আখিরাতের সামগ্রিক কল্যাণের জন্য।</span>
+              </div>
+            </div>
+
+            <!-- ২ -->
+            <div class="dua-item">
+              <h5 class="dua-title">২. আল্লাহই আমাদের জন্য যথেষ্ট</h5>
+              <p class="dua-arabic">حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ</p>
+              <p class="dua-trans"><strong>উচ্চারণ:</strong> হাসবুনাল্লাহু ওয়া নি'মাল ওয়াকিল।</p>
+              <p class="dua-mean"><strong>অর্থ:</strong> আল্লাহই আমাদের জন্য যথেষ্ট এবং তিনি কতই না উত্তম কর্মবিধায়ক।</p>
+              <div style="margin-top: 0.6rem; padding-top: 0.4rem; border-top: 1px dashed var(--border-subtle); display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem;">
+                <span style="color: var(--accent-gold);">📖 <strong>সূত্র:</strong> সূরা আলে ইমরান: ১৭৩</span>
+                <span style="color: var(--text-muted);">🕒 <strong>কখন পড়বেন:</strong> বিপদ, ভয়, দুশ্চিন্তা ও কঠিন পরিস্থিতিতে আল্লাহর ওপর ভরসা প্রকাশের জন্য।</span>
+              </div>
+            </div>
+
+            <!-- ৩ -->
+            <div class="dua-item">
+              <h5 class="dua-title">৩. আল্লাহ উত্তম অভিভাবক ও সাহায্যকারী</h5>
+              <p class="dua-arabic">نِعْمَ الْمَوْلَىٰ وَنِعْمَ النَّصِيرُ</p>
+              <p class="dua-trans"><strong>উচ্চারণ:</strong> নি'মাল মাওলা ওয়া নি'মান নাসির।</p>
+              <p class="dua-mean"><strong>অর্থ:</strong> তিনি কতই না উত্তম অভিভাবক এবং কতই না উত্তম সাহায্যকারী।</p>
+              <div style="margin-top: 0.6rem; padding-top: 0.4rem; border-top: 1px dashed var(--border-subtle); display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem;">
+                <span style="color: var(--accent-gold);">📖 <strong>সূত্র:</strong> সূরা আল-আনফাল: ৪০</span>
+                <span style="color: var(--text-muted);">🕒 <strong>কখন পড়বেন:</strong> আল্লাহর সাহায্য ও অভিভাবকত্ব স্মরণ করার জন্য।</span>
+              </div>
+            </div>
+
+            <!-- ৪ -->
+            <div class="dua-item">
+              <h5 class="dua-title">৪. আল্লাহর ওপর সম্পূর্ণ ভরসা করার দোয়া</h5>
+              <p class="dua-arabic">حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ ۖ عَلَيْهِ تَوَكَّلْتُ ۖ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ</p>
+              <p class="dua-trans"><strong>উচ্চারণ:</strong> হাসবিয়াল্লাহু লা ইলাহা ইল্লা হুয়া, আলাইহি তাওয়াক্কালতু, ওয়া হুয়া রাব্বুল আরশিল আজিম।</p>
+              <p class="dua-mean"><strong>অর্থ:</strong> আল্লাহই আমার জন্য যথেষ্ট। তিনি ছাড়া কোনো সত্য উপাস্য নেই। আমি তাঁরই ওপর ভরসা করেছি এবং তিনি মহান আরশের রব।</p>
+              <div style="margin-top: 0.6rem; padding-top: 0.4rem; border-top: 1px dashed var(--border-subtle); display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem;">
+                <span style="color: var(--accent-gold);">📖 <strong>সূত্র:</strong> সূরা আত-তাওবা: ১২৯</span>
+                <span style="color: var(--text-muted);">🕒 <strong>কখন পড়বেন:</strong> নিজের কাজ, ভবিষ্যৎ, জীবিকা ও সমস্যার বিষয়ে আল্লাহর ওপর ভরসা রাখার জন্য।</span>
+              </div>
+            </div>
+
+            <!-- ৫ -->
+            <div class="dua-item">
+              <h5 class="dua-title">৫. জ্ঞান বৃদ্ধির দোয়া</h5>
+              <p class="dua-arabic">رَبِّ زِدْنِي عِلْمًا</p>
+              <p class="dua-trans"><strong>উচ্চারণ:</strong> রাব্বি যিদনি ইলমা।</p>
+              <p class="dua-mean"><strong>অর্থ:</strong> হে আমার রব! আমার জ্ঞান বৃদ্ধি করে দিন।</p>
+              <div style="margin-top: 0.6rem; padding-top: 0.4rem; border-top: 1px dashed var(--border-subtle); display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem;">
+                <span style="color: var(--accent-gold);">📖 <strong>সূত্র:</strong> সূরা ত্ব-হা: ১১৪</span>
+                <span style="color: var(--text-muted);">🕒 <strong>কখন পড়বেন:</strong> পড়াশোনা, নতুন কিছু শেখা ও কাজ শুরু করার আগে।</span>
+              </div>
+            </div>
+
+            <!-- ৬ -->
+            <div class="dua-item">
+              <h5 class="dua-title">৬. ভুল ও পাপের জন্য ক্ষমা প্রার্থনা</h5>
+              <p class="dua-arabic">رَبَّنَا ظَلَمْنَا أَنْفُسَنَا وَإِنْ لَمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ</p>
+              <p class="dua-trans"><strong>উচ্চারণ:</strong> রাব্বানা যালামনা আনফুসানা, ওয়া ইল্লাম তাগফির লানা ওয়া তারহামনা লানাকুনান্না মিনাল খাসিরিন।</p>
+              <p class="dua-mean"><strong>অর্থ:</strong> হে আমাদের রব! আমরা নিজেদের ওপর জুলুম করেছি। আপনি যদি আমাদের ক্ষমা না করেন এবং আমাদের প্রতি দয়া না করেন, তবে আমরা অবশ্যই ক্ষতিগ্রস্তদের অন্তর্ভুক্ত হব।</p>
+              <div style="margin-top: 0.6rem; padding-top: 0.4rem; border-top: 1px dashed var(--border-subtle); display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem;">
+                <span style="color: var(--accent-gold);">📖 <strong>সূত্র:</strong> সূরা আল-আ'রাফ: ২৩</span>
+                <span style="color: var(--text-muted);">🕒 <strong>কখন পড়বেন:</strong> নিজের ভুল, পাপ ও গুনাহের জন্য অনুতপ্ত হয়ে ক্ষমা চাইতে।</span>
+              </div>
+            </div>
+
+            <!-- ৭ -->
+            <div class="dua-item">
+              <h5 class="dua-title">৭. কাজ সহজ ও মন প্রশস্ত হওয়ার দোয়া</h5>
+              <p class="dua-arabic">رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي</p>
+              <p class="dua-trans"><strong>উচ্চারণ:</strong> রাব্বিশরাহলি সদরি, ওয়া ইয়াসসিরলি আমরি।</p>
+              <p class="dua-mean"><strong>অর্থ:</strong> হে আমার রব! আমার বক্ষ প্রশস্ত করে দিন এবং আমার কাজ সহজ করে দিন।</p>
+              <div style="margin-top: 0.6rem; padding-top: 0.4rem; border-top: 1px dashed var(--border-subtle); display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem;">
+                <span style="color: var(--accent-gold);">📖 <strong>সূত্র:</strong> সূরা ত্ব-হা: ২৫–২৬</span>
+                <span style="color: var(--text-muted);">🕒 <strong>কখন পড়বেন:</strong> গুরুত্বপূর্ণ মিটিং, ব্যবসা, চাকরি, পরীক্ষা ও কঠিন কাজের আগে।</span>
+              </div>
+            </div>
+
+            <!-- ৮ -->
+            <div class="dua-item">
+              <h5 class="dua-title">৮. পরিবার ও সন্তানদের জন্য দোয়া</h5>
+              <p class="dua-arabic">رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا</p>
+              <p class="dua-trans"><strong>উচ্চারণ:</strong> রাব্বানা হাবলানা মিন আযওয়াজিনা ওয়া যুররিয়্যাতিনা কুররাতা আ'ইউনিওঁ ওয়াজআলনা লিল মুত্তাকিনা ইমামা।</p>
+              <p class="dua-mean"><strong>অর্থ:</strong> হে আমাদের রব! আমাদের স্ত্রী ও সন্তানদের পক্ষ থেকে আমাদের চোখের শীতলতা দান করুন এবং আমাদের মুত্তাকিদের নেতা বানান।</p>
+              <div style="margin-top: 0.6rem; padding-top: 0.4rem; border-top: 1px dashed var(--border-subtle); display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem;">
+                <span style="color: var(--accent-gold);">📖 <strong>সূত্র:</strong> সূরা আল-ফুরকান: ৭৪</span>
+                <span style="color: var(--text-muted);">🕒 <strong>কখন পড়বেন:</strong> স্ত্রী, সন্তান ও পরিবারের নেক হেদায়েতের জন্য।</span>
+              </div>
+            </div>
+
+            <!-- ৯ -->
+            <div class="dua-item">
+              <h5 class="dua-title">৯. হেদায়েতের ওপর অটল থাকার দোয়া</h5>
+              <p class="dua-arabic">رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ</p>
+              <p class="dua-trans"><strong>উচ্চারণ:</strong> রাব্বানা লা তুযিগ কুলুবানা বা'দা ইয হাদাইতানা, ওয়া হাবলানা মিল্লাদুনকা রাহমাহ, ইন্নাকা আনতাল ওয়াহহাব।</p>
+              <p class="dua-mean"><strong>অর্থ:</strong> হে আমাদের রব! আমাদের হেদায়েত দেওয়ার পর আমাদের অন্তরকে বক্র করবেন না। আপনার পক্ষ থেকে আমাদের রহমত দান করুন। নিশ্চয়ই আপনি মহাদাতা।</p>
+              <div style="margin-top: 0.6rem; padding-top: 0.4rem; border-top: 1px dashed var(--border-subtle); display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem;">
+                <span style="color: var(--accent-gold);">📖 <strong>সূত্র:</strong> সূরা আলে ইমরান: ৮</span>
+                <span style="color: var(--text-muted);">🕒 <strong>কখন পড়বেন:</strong> ঈমান, হেদায়েত ও দ্বীনের ওপর অটল থাকার জন্য।</span>
+              </div>
+            </div>
+
+            <!-- ১০ -->
+            <div class="dua-item">
+              <h5 class="dua-title">১০. অভাব ও প্রয়োজনের সময়ের দোয়া</h5>
+              <p class="dua-arabic">رَبِّ إِنِّي لِمَا أَنْزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ</p>
+              <p class="dua-trans"><strong>উচ্চারণ:</strong> রাব্বি ইন্নি লিমা আনযালতা ইলাইয়া মিন খাইরিন ফাকির।</p>
+              <p class="dua-mean"><strong>অর্থ:</strong> হে আমার রব! আপনি আমার প্রতি যে কল্যাণই নাজিল করবেন, আমি তার মুখাপেক্ষী।</p>
+              <div style="margin-top: 0.6rem; padding-top: 0.4rem; border-top: 1px dashed var(--border-subtle); display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem;">
+                <span style="color: var(--accent-gold);">📖 <strong>সূত্র:</strong> সূরা আল-কাসাস: ২৪</span>
+                <span style="color: var(--text-muted);">🕒 <strong>কখন পড়বেন:</strong> অভাব, প্রয়োজন, জীবিকা ও আল্লাহর কাছে কল্যাণ চাইতে।</span>
+              </div>
+            </div>
+
+            <!-- ১১ -->
+            <div class="dua-item">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; flex-wrap: wrap; gap: 0.4rem;">
+                <h5 class="dua-title" style="margin: 0;">১১. বিপদ ও দুশ্চিন্তার সময়ের দোয়া</h5>
+                <span style="background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--accent-emerald);">ইউনুস (আ.)-এর দোয়া</span>
+              </div>
+              <p class="dua-arabic">لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ</p>
+              <p class="dua-trans"><strong>উচ্চারণ:</strong> লা ইলাহা ইল্লা আনতা সুবহানাকা ইন্নি কুনতু মিনায যালিমিন।</p>
+              <p class="dua-mean"><strong>অর্থ:</strong> আপনি ছাড়া কোনো সত্য উপাস্য নেই। আপনি পবিত্র ও মহান। নিশ্চয়ই আমি জালিমদের অন্তর্ভুক্ত ছিলাম।</p>
+              <div style="margin-top: 0.6rem; padding-top: 0.4rem; border-top: 1px dashed var(--border-subtle); display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem;">
+                <span style="color: var(--accent-gold);">📖 <strong>সূত্র:</strong> সূরা আল-আম্বিয়া: ৮৭</span>
+                <span style="color: var(--text-muted);">🕒 <strong>কখন পড়বেন:</strong> বিপদ, সংকট ও অনুতাপের সময়ে আল্লাহর কাছে সাহায্য চাইতে।</span>
+              </div>
+            </div>
+
+            <!-- ১২ -->
+            <div class="dua-item">
+              <h5 class="dua-title">১২. ক্ষমা ও সাহায্যের দোয়া</h5>
+              <p class="dua-arabic">رَبَّنَا اغْفِرْ لَنَا ذُنُوبَنَا وَإِسْرَافَنَا فِي أَمْرِنَا وَثَبِّتْ أَقْدَامَنَا وَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ</p>
+              <p class="dua-trans"><strong>উচ্চারণ:</strong> রাব্বানাগফির লানা যুনুবানা ওয়া ইসরাফানা ফি আমরিনা ওয়া সাব্বিত আকদামানা ওয়ানসুরনা আলাল কাওমিল কাফিরিন।</p>
+              <p class="dua-mean"><strong>অর্থ:</strong> হে আমাদের রব! আমাদের পাপ এবং আমাদের কাজের সীমালঙ্ঘন ক্ষমা করুন, আমাদের পদক্ষেপ দৃঢ় রাখুন এবং অবিশ্বাসী সম্প্রদায়ের বিরুদ্ধে আমাদের সাহায্য করুন।</p>
+              <div style="margin-top: 0.6rem; padding-top: 0.4rem; border-top: 1px dashed var(--border-subtle); display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem;">
+                <span style="color: var(--accent-gold);">📖 <strong>সূত্র:</strong> সূরা আলে ইমরান: ১৪৭</span>
+                <span style="color: var(--text-muted);">🕒 <strong>কখন পড়বেন:</strong> পাপের ক্ষমা, ধৈর্য, দৃঢ়তা ও আল্লাহর সাহায্য চাইতে।</span>
+              </div>
+            </div>
+
+            <!-- ১৩ -->
+            <div class="dua-item">
+              <h5 class="dua-title">১৩. ধৈর্য ও দৃঢ়তার দোয়া</h5>
+              <p class="dua-arabic">رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا وَثَبِّتْ أَقْدَامَنَا</p>
+              <p class="dua-trans"><strong>উচ্চারণ:</strong> রাব্বানা আফরিগ আলাইনা সাবরাঁও ওয়া সাব্বিত আকদামানা।</p>
+              <p class="dua-mean"><strong>অর্থ:</strong> হে আমাদের রব! আমাদের ওপর ধৈর্য ঢেলে দিন এবং আমাদের পদক্ষেপ দৃঢ় রাখুন।</p>
+              <div style="margin-top: 0.6rem; padding-top: 0.4rem; border-top: 1px dashed var(--border-subtle); display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem;">
+                <span style="color: var(--accent-gold);">📖 <strong>সূত্র:</strong> সূরা আল-বাকারা: ২৫০</span>
+                <span style="color: var(--text-muted);">🕒 <strong>কখন পড়বেন:</strong> কঠিন পরিস্থিতি, পরীক্ষা, বিপদ ও ধৈর্যের প্রয়োজন হলে।</span>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- VIEW: QURAN & DUA SEARCH -->
+        <section id="view-search" class="app-view">
+          <div class="view-header">
+            <h3>কুরআন ও দোয়া সার্চ ইঞ্জিন</h3>
+            <p>১৩টি গুরুত্বপূর্ণ কুরআনি দোয়া ও জিকিরের মধ্য থেকে বিষয়, সূরা বা শব্দ লিখে সহজেই খুঁজুন।</p>
+          </div>
+
+          <div class="tahajjud-setup-panel" style="margin-bottom: 1.5rem;">
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <input type="text" id="global-search-input" placeholder="বিষয় বা শব্দ লিখে খুঁজুন (যেমন: ক্ষমা, জীবিকা, ধৈর্য, পরিবার, বিপদ...)" style="flex: 1; min-width: 220px; background: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-family: inherit; font-size: 0.98rem; outline: none;" />
+              <button class="btn-primary" id="search-action-btn">অনুসন্ধান 🔍</button>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.85rem;" id="quick-tags">
+              <span class="fast-chip" style="cursor: pointer;" data-keyword="">সবগুলো দেখুন (১৩টি)</span>
+              <span class="fast-chip" style="cursor: pointer;" data-keyword="কল্যাণ">#কল্যাণ</span>
+              <span class="fast-chip" style="cursor: pointer;" data-keyword="ভরসা">#ভরসা</span>
+              <span class="fast-chip" style="cursor: pointer;" data-keyword="ক্ষমা">#ক্ষমা</span>
+              <span class="fast-chip" style="cursor: pointer;" data-keyword="বিপদ">#বিপদ</span>
+              <span class="fast-chip" style="cursor: pointer;" data-keyword="জ্ঞান">#জ্ঞান</span>
+              <span class="fast-chip" style="cursor: pointer;" data-keyword="পরিবার">#পরিবার</span>
+              <span class="fast-chip" style="cursor: pointer;" data-keyword="জীবিকা">#জীবিকা</span>
+              <span class="fast-chip" style="cursor: pointer;" data-keyword="ধৈর্য">#ধৈর্য</span>
+            </div>
+          </div>
+
+          <div id="search-results-container" class="duas-list-container"></div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Sticky Mini Audio Player (shown during Surah recitation) -->
+    <div id="surah-mini-player" class="surah-mini-player hidden" role="region" aria-label="অডিও প্লেয়ার">
+      <div class="smp-info">
+        <span class="smp-dot"></span>
+        <div style="min-width:0;">
+          <div id="smp-title" class="smp-title">সূরা ইয়াসিন</div>
+          <div id="smp-sub" class="smp-sub">আয়াত ১ • মিশারী আল-আফাসী</div>
+        </div>
+      </div>
+      <div class="smp-controls">
+        <button type="button" id="smp-prev" class="smp-btn" title="আগের আয়াত">⏮</button>
+        <button type="button" id="smp-toggle" class="smp-btn smp-main" title="প্লে / পজ">⏸</button>
+        <button type="button" id="smp-next" class="smp-btn" title="পরের আয়াত">⏭</button>
+        <button type="button" id="smp-close" class="smp-btn" title="বন্ধ করুন">✕</button>
+      </div>
+    </div>
+
+    <!-- Responsive Bottom Footer Navigation -->
+    <nav id="bottom-footer-nav" class="bottom-footer-nav" aria-label="গুরুত্বপূর্ণ ট্যাবসমূহ">
+      <button class="footer-nav-btn active" data-target="salah">
+        <span class="fnav-icon">⏰</span>
+        <span class="fnav-label">সালাত</span>
+      </button>
+      <button class="footer-nav-btn" data-target="surahs">
+        <span class="fnav-icon">📜</span>
+        <span class="fnav-label">সূরা</span>
+      </button>
+      <button class="footer-nav-btn" data-target="tasbih">
+        <span class="fnav-icon">📿</span>
+        <span class="fnav-label">তাসবিহ</span>
+      </button>
+      <button class="footer-nav-btn" data-target="duas">
+        <span class="fnav-icon">📖</span>
+        <span class="fnav-label">দোয়া</span>
+      </button>
+      <button class="footer-nav-btn" data-target="qibla">
+        <span class="fnav-icon">🧭</span>
+        <span class="fnav-label">কিবলা</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast system for quick notifications -->
+  <div id="toast-message" class="toast-popup"></div>
+
+  <!-- Audio Synth reference script -->
+  <script src="js/audio_engine.js"></script>
+  <!-- Offline Surahs Data (Ya-Sin, Ar-Rahman, Al-Kahf & Al-Mulk) -->
+  <script src="js/surahs_data.js"></script>
+  <!-- Quran 114 Surahs Index & Reader -->
+  <script src="js/quran_index.js"></script>
+  <script src="js/quran_114.js"></script>
+  <!-- Today in Islam (Authentic Bilingual Daily Guide) -->
+  <script src="js/today_islam.js"></script>
+  <!-- Core script -->
+  <script src="js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

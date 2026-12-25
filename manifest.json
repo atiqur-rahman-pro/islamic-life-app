@@ -1,0 +1,18 @@
+{
+  "name": "আল-হেদায়াহ - ইসলামিক জীবন সঙ্গী",
+  "short_name": "আল-হেদায়াহ",
+  "description": "সালাতের সময়সূচী, অটো জিপিএস, কিবলা কম্পাস, তাহাজ্জুদ অ্যালার্ম, বৃহস্পতিবারের রোজা, ডিজিটাল তাসবিহ ও ১৩টি কুরআনি দোয়া",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b131e",
+  "theme_color": "#0b131e",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23132235'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' font-size='65'>🕌</text></svg>",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
