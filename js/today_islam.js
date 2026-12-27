@@ -237,7 +237,7 @@ window.setupTodayInIslam = function setupTodayInIslam() {
     host.innerHTML = `
       <div class="ti-top">
         <div>
-          <span class="ti-badge">${lang === 'bn' ? '🌙 আজকের তাৎপর্য' : '🌙 Today in Islam'}</span>
+          <span class="ti-badge">${lang === 'bn' ? '🌙 আজকের দিনের তাৎপর্য' : '🌙 Today in Islam'}</span>
           <h3 class="ti-date">${fullDateStr}</h3>
           <p class="ti-hijri">${hijriStr}${mInfo.sacred ? (lang === 'bn' ? ' • সম্মানিত মাস' : ' • Sacred Month') : ''}</p>
         </div>
