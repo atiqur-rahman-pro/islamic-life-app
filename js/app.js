@@ -1241,36 +1241,82 @@ function setupSurahsSection() {
   if (bnVoiceBtn) bnVoiceBtn.classList.toggle('active', speakBnAfter);
 
   let isSpeakingBn = false;
+  let bnVoicesWarned = false;
+  let cachedVoices = [];
+  const refreshVoices = () => {
+    try {
+      if ('speechSynthesis' in window) cachedVoices = window.speechSynthesis.getVoices() || [];
+    } catch {}
+  };
+  refreshVoices();
+  if ('speechSynthesis' in window && 'onvoiceschanged' in window.speechSynthesis) {
+    window.speechSynthesis.onvoiceschanged = refreshVoices;
+  }
+
+  // Unlock speechSynthesis inside a user gesture so mobile browsers allow speaking after audio ends
+  const unlockSpeech = () => {
+    if (!('speechSynthesis' in window)) return;
+    try {
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      u.lang = 'bn-BD';
+      window.speechSynthesis.speak(u);
+      window.speechSynthesis.cancel();
+    } catch {}
+  };
+
   const cancelBnSpeech = () => {
     isSpeakingBn = false;
+    container.querySelectorAll('.ayah-bn.bn-speaking').forEach(el => el.classList.remove('bn-speaking'));
     try {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     } catch {}
   };
 
-  const speakBanglaMeaning = (text, onDone) => {
+  const speakBanglaMeaning = (text, ayahNum, onDone) => {
     if (!text || !('speechSynthesis' in window)) {
       if (typeof onDone === 'function') onDone();
       return;
     }
     try {
       window.speechSynthesis.cancel();
-      const voices = window.speechSynthesis.getVoices() || [];
-      const bnVoice = voices.find(v => /^bn(-|_)/i.test(v.lang)) || voices.find(v => /bengali|bangla/i.test(v.name));
+      refreshVoices();
+      const bnVoice =
+        cachedVoices.find(v => /^bn(-|_)(bd|in)/i.test(v.lang)) ||
+        cachedVoices.find(v => /^bn/i.test(v.lang)) ||
+        cachedVoices.find(v => /bengali|bangla/i.test(v.name));
+
+      if (!bnVoice && !bnVoicesWarned && cachedVoices.length > 0) {
+        bnVoicesWarned = true;
+        showToast('টিপ: ডিভাইসে বাংলা ভয়েস না থাকলে Google Text-to-Speech থেকে Bengali ডাউনলোড করুন।');
+      }
+
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = bnVoice ? bnVoice.lang : 'bn-BD';
       if (bnVoice) utter.voice = bnVoice;
-      utter.rate = 0.92;
+      utter.rate = 0.9;
       isSpeakingBn = true;
+
+      const card = document.getElementById(`ayah-${playingKey || activeKey}-${ayahNum}`);
+      const bnEl = card ? card.querySelector('.ayah-bn') : null;
+      if (bnEl) bnEl.classList.add('bn-speaking');
+      if (smpSub && playingKey) {
+        const s = data[playingKey];
+        smpSub.textContent = `আয়াত ${toBengaliNumber(ayahNum)} / ${toBengaliNumber(s.ayahCount)} • বাংলা অর্থ শোনানো হচ্ছে...`;
+      }
+
       let finished = false;
       const doneOnce = () => {
         if (finished) return;
         finished = true;
         isSpeakingBn = false;
+        if (bnEl) bnEl.classList.remove('bn-speaking');
         if (typeof onDone === 'function') onDone();
       };
       utter.onend = doneOnce;
       utter.onerror = doneOnce;
+      // Safety timeout so auto-next never hangs if a browser drops onend
+      setTimeout(doneOnce, Math.max(4000, Math.min(25000, text.length * 140)));
       window.speechSynthesis.speak(utter);
     } catch {
       isSpeakingBn = false;
@@ -1332,6 +1378,7 @@ function setupSurahsSection() {
     }
 
     cancelBnSpeech();
+    if (speakBnAfter) unlockSpeech();
 
     // Resume if same ayah paused
     if (playingKey === key && playingAyahNum === ayahNum && !isPlaying && audio.src === getAudioUrl(ay.gn)) {
@@ -1378,8 +1425,7 @@ function setupSurahsSection() {
     };
 
     if (speakBnAfter && ay && ay.bn) {
-      if (smpSub) smpSub.textContent = `আয়াত ${toBengaliNumber(playingAyahNum)} • বাংলা অর্থ শোনানো হচ্ছে...`;
-      speakBanglaMeaning(ay.bn, () => {
+      speakBanglaMeaning(ay.bn, playingAyahNum, () => {
         if (isPlaying) goNext();
       });
     } else {
@@ -1519,9 +1565,10 @@ function setupSurahsSection() {
           <div class="ayah-head">
             <span class="ayah-badge">${toBengaliNumber(a.n)}</span>
             <div class="ayah-actions">
-              <button type="button" class="ayah-action-btn ${playingKey === activeKey && playingAyahNum === a.n && isPlaying ? 'playing' : ''}" data-play="${a.n}" title="আয়াত শুনুন">
+              <button type="button" class="ayah-action-btn ${playingKey === activeKey && playingAyahNum === a.n && isPlaying ? 'playing' : ''}" data-play="${a.n}" title="আরবি তিলাওয়াত ও বাংলা অর্থ শুনুন">
                 ${playingKey === activeKey && playingAyahNum === a.n && isPlaying ? '⏸ থামান' : '▶ শুনুন'}
               </button>
+              <button type="button" class="ayah-action-btn" data-bnplay="${a.n}" title="শুধু বাংলা অর্থ শুনুন">🗣️ অর্থ</button>
               <button type="button" class="ayah-action-btn ${isBm ? 'active' : ''}" data-bm="${a.n}" title="বুকমার্ক করুন">
                 ${isBm ? '📌 সেভড' : '📌 বুকমার্ক'}
               </button>
@@ -1542,6 +1589,18 @@ function setupSurahsSection() {
       btn.addEventListener('click', () => {
         const n = Number(btn.getAttribute('data-play'));
         playAyah(activeKey, n);
+      });
+    });
+
+    container.querySelectorAll('[data-bnplay]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const n = Number(btn.getAttribute('data-bnplay'));
+        const ay = surah.ayahs.find(x => x.n === n);
+        if (!ay || !ay.bn) return;
+        audio.pause();
+        isPlaying = false;
+        updatePlayerUI();
+        speakBanglaMeaning(ay.bn, n, () => {});
       });
     });
 

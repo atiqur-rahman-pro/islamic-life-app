@@ -1517,6 +1517,15 @@ img, svg, canvas, video {
   font-weight: 700;
 }
 
+.ayah-bn.bn-speaking {
+  background: var(--accent-emerald-soft);
+  border-left: 3px solid var(--accent-emerald);
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: #fff;
+  transition: all 0.2s ease;
+}
+
 .surah-mini-player {
   position: fixed;
   left: 270px;

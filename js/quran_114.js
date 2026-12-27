@@ -118,31 +118,69 @@
     let playingAyah = null;
     let isPlaying = false;
 
+    let cachedVoices = [];
+    let bnVoicesWarned = false;
+    const refreshVoices = () => {
+      try { if ('speechSynthesis' in window) cachedVoices = window.speechSynthesis.getVoices() || []; } catch {}
+    };
+    refreshVoices();
+    if ('speechSynthesis' in window && 'onvoiceschanged' in window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = refreshVoices;
+    }
+
+    const unlockSpeech = () => {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        const u = new SpeechSynthesisUtterance(' ');
+        u.volume = 0;
+        u.lang = 'bn-BD';
+        window.speechSynthesis.speak(u);
+        window.speechSynthesis.cancel();
+      } catch {}
+    };
+
     const cancelBnSpeech = () => {
+      rAyahs.querySelectorAll('.ayah-bn.bn-speaking').forEach(el => el.classList.remove('bn-speaking'));
       try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch {}
     };
 
-    const speakBanglaMeaning = (text, onDone) => {
+    const speakBanglaMeaning = (text, ayahNum, onDone) => {
       if (!text || !('speechSynthesis' in window)) {
         if (typeof onDone === 'function') onDone();
         return;
       }
       try {
         window.speechSynthesis.cancel();
-        const voices = window.speechSynthesis.getVoices() || [];
-        const bnVoice = voices.find(v => /^bn(-|_)/i.test(v.lang)) || voices.find(v => /bengali|bangla/i.test(v.name));
+        refreshVoices();
+        const bnVoice =
+          cachedVoices.find(v => /^bn(-|_)(bd|in)/i.test(v.lang)) ||
+          cachedVoices.find(v => /^bn/i.test(v.lang)) ||
+          cachedVoices.find(v => /bengali|bangla/i.test(v.name));
+
+        if (!bnVoice && !bnVoicesWarned && cachedVoices.length > 0 && typeof showToast === 'function') {
+          bnVoicesWarned = true;
+          showToast('টিপ: ডিভাইসে বাংলা ভয়েস না থাকলে Google Text-to-Speech থেকে Bengali ডাউনলোড করুন।');
+        }
+
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = bnVoice ? bnVoice.lang : 'bn-BD';
         if (bnVoice) utter.voice = bnVoice;
-        utter.rate = 0.92;
+        utter.rate = 0.9;
+
+        const card = document.getElementById(`q114-ay-${ayahNum}`);
+        const bnEl = card ? card.querySelector('.ayah-bn') : null;
+        if (bnEl) bnEl.classList.add('bn-speaking');
+
         let done = false;
         const finish = () => {
           if (done) return;
           done = true;
+          if (bnEl) bnEl.classList.remove('bn-speaking');
           if (typeof onDone === 'function') onDone();
         };
         utter.onend = finish;
         utter.onerror = finish;
+        setTimeout(finish, Math.max(4000, Math.min(25000, text.length * 140)));
         window.speechSynthesis.speak(utter);
       } catch {
         if (typeof onDone === 'function') onDone();
@@ -263,6 +301,7 @@
         return;
       }
       cancelBnSpeech();
+      if (speakBnAfter) unlockSpeech();
       playingAyah = n;
       audio.src = getAudioUrl(ay.gn);
       isPlaying = true;
@@ -289,7 +328,7 @@
         }
       };
       if (speakBnAfter && ay && ay.bn) {
-        speakBanglaMeaning(ay.bn, () => {
+        speakBanglaMeaning(ay.bn, playingAyah, () => {
           if (isPlaying) goNext();
         });
       } else {
@@ -310,7 +349,8 @@
           <div class="ayah-head">
             <span class="ayah-badge">${toBn(a.n)}</span>
             <div class="ayah-actions">
-              <button type="button" class="ayah-action-btn" data-qplay="${a.n}">▶ শুনুন</button>
+              <button type="button" class="ayah-action-btn" data-qplay="${a.n}" title="আরবি তিলাওয়াত ও বাংলা অর্থ শুনুন">▶ শুনুন</button>
+              <button type="button" class="ayah-action-btn" data-qbnplay="${a.n}" title="শুধু বাংলা অর্থ শুনুন">🗣️ অর্থ</button>
               <button type="button" class="ayah-action-btn" data-qcopy="${a.n}">📋 কপি</button>
             </div>
           </div>
@@ -322,6 +362,17 @@
 
       rAyahs.querySelectorAll('[data-qplay]').forEach(b => {
         b.addEventListener('click', () => playAyah(Number(b.getAttribute('data-qplay'))));
+      });
+      rAyahs.querySelectorAll('[data-qbnplay]').forEach(b => {
+        b.addEventListener('click', () => {
+          const n = Number(b.getAttribute('data-qbnplay'));
+          const ay = currentSurahData.ayahs.find(x => x.n === n);
+          if (!ay || !ay.bn) return;
+          audio.pause();
+          isPlaying = false;
+          updateAudioUI();
+          speakBanglaMeaning(ay.bn, n, () => {});
+        });
       });
       rAyahs.querySelectorAll('[data-qcopy]').forEach(b => {
         b.addEventListener('click', async () => {
