@@ -282,6 +282,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupSurahsSection();
   if (typeof window.setupQuran114Section === 'function') window.setupQuran114Section();
   if (typeof window.setupTodayInIslam === 'function') window.setupTodayInIslam();
+  if (typeof window.setupQazaNamazSection === 'function') window.setupQazaNamazSection();
   initAutoGPS();
   renderApp();
 });

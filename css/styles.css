@@ -1892,6 +1892,233 @@ img, svg, canvas, video {
   border: 1px solid rgba(16, 185, 129, 0.35);
 }
 
+/* ===================================================
+   Qaza Namaz Guide ("কাজা নামাজ")
+   =================================================== */
+#qaza-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.qaza-intro-card {
+  background: linear-gradient(145deg, #12283f 0%, #18324d 100%);
+  border: 1px solid rgba(229, 184, 105, 0.42);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.1rem, 3vw, 1.6rem);
+  line-height: 1.75;
+}
+
+.qaza-badge {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #0b131e;
+  background: linear-gradient(135deg, var(--accent-gold) 0%, #f0c97e 100%);
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  margin-bottom: 0.6rem;
+}
+
+.qaza-hero-title {
+  font-size: clamp(1.25rem, 3vw, 1.6rem);
+  color: var(--accent-gold);
+  margin-bottom: 0.75rem;
+  line-height: 1.35;
+}
+
+.qaza-search-box input {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-color);
+  color: var(--text-main);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1rem;
+  font-size: 0.94rem;
+  font-family: inherit;
+  outline: none;
+}
+
+.qaza-search-box input:focus {
+  border-color: var(--accent-gold);
+}
+
+#qaza-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.qaza-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: clamp(1rem, 2.5vw, 1.4rem);
+  line-height: 1.72;
+  font-size: clamp(0.92rem, 2.1vw, 0.98rem);
+}
+
+.qaza-card h3 {
+  color: var(--accent-gold);
+  font-size: clamp(1.06rem, 2.4vw, 1.2rem);
+  margin-bottom: 0.6rem;
+  line-height: 1.4;
+}
+
+.qaza-card p + p,
+.qaza-card p + ul,
+.qaza-card ul + p {
+  margin-top: 0.5rem;
+}
+
+.qaza-card a {
+  color: var(--accent-emerald);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.qaza-sub {
+  color: var(--accent-emerald);
+  font-size: 0.96rem;
+  font-weight: 700;
+  margin: 0.85rem 0 0.35rem;
+}
+
+.qaza-list {
+  padding-left: 1.3rem;
+  margin: 0.45rem 0;
+}
+
+.qaza-list li {
+  margin-bottom: 0.3rem;
+}
+
+.qaza-arabic {
+  font-family: 'Amiri', 'Traditional Arabic', serif;
+  direction: rtl;
+  text-align: right;
+  font-size: clamp(1.35rem, 3.2vw, 1.65rem);
+  color: #fff;
+  line-height: 2;
+  background: rgba(11, 19, 30, 0.55);
+  border-right: 3px solid var(--accent-gold);
+  border-radius: 10px;
+  padding: 0.65rem 0.9rem;
+  margin: 0.6rem 0;
+}
+
+.qaza-mean {
+  color: var(--text-main);
+  margin-bottom: 0.35rem;
+}
+
+.qaza-ref {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin-top: 0.55rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.qaza-note {
+  margin-top: 0.65rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  font-size: 0.86rem;
+  color: var(--text-main);
+}
+
+.qaza-warning {
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: var(--accent-gold);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.qaza-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+}
+
+.qaza-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  min-width: 280px;
+}
+
+.qaza-table th {
+  background: rgba(229, 184, 105, 0.16);
+  color: var(--accent-gold);
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  font-weight: 700;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.qaza-table td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.qaza-table tr:last-child td {
+  border-bottom: none;
+}
+
+.qaza-niyyah-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.65rem;
+  margin: 0.75rem 0;
+}
+
+.qaza-niyyah {
+  background: rgba(11, 19, 30, 0.55);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-emerald);
+  border-radius: 10px;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.88rem;
+}
+
+.qaza-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.qaza-faq {
+  background: rgba(11, 19, 30, 0.5);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem;
+}
+
+.qaza-faq strong {
+  color: var(--accent-gold);
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.92rem;
+}
+
+.qaza-dua-box {
+  margin-top: 0.85rem;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(229, 184, 105, 0.08) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+}
+
+
 
 
 

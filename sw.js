@@ -1,4 +1,4 @@
-const CACHE_NAME = 'al-hidayah-v12';
+const CACHE_NAME = 'al-hidayah-v13';
 const ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const ASSETS = [
   './js/quran_index.js',
   './js/quran_114.js',
   './js/today_islam.js',
+  './js/qaza_namaz.js',
   './manifest.json'
 ];
 
