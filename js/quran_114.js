@@ -90,6 +90,7 @@
     const rAyahs = document.getElementById('q114-ayahs');
     const rPlayAll = document.getElementById('q114-play-all');
     const rAutoNext = document.getElementById('q114-autonext');
+    const rBnVoice = document.getElementById('q114-bn-voice');
     const rQari = document.getElementById('q114-qari');
     const rToggleBn = document.getElementById('q114-toggle-bn');
     const rToggleTr = document.getElementById('q114-toggle-tr');
@@ -108,6 +109,7 @@
     let showBn = localStorage.getItem('hidayah_q114_bn') !== 'false';
     let showTr = localStorage.getItem('hidayah_q114_tr') !== 'false';
     let autoNext = localStorage.getItem('hidayah_q114_auto') !== 'false';
+    let speakBnAfter = localStorage.getItem('hidayah_q114_bn_voice') !== 'false';
     let qari = localStorage.getItem('hidayah_q114_qari') || 'ar.alafasy';
     let arSize = parseFloat(localStorage.getItem('hidayah_q114_size')) || 1.65;
 
@@ -115,6 +117,39 @@
     audio.preload = 'auto';
     let playingAyah = null;
     let isPlaying = false;
+
+    const cancelBnSpeech = () => {
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch {}
+    };
+
+    const speakBanglaMeaning = (text, onDone) => {
+      if (!text || !('speechSynthesis' in window)) {
+        if (typeof onDone === 'function') onDone();
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const voices = window.speechSynthesis.getVoices() || [];
+        const bnVoice = voices.find(v => /^bn(-|_)/i.test(v.lang)) || voices.find(v => /bengali|bangla/i.test(v.name));
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = bnVoice ? bnVoice.lang : 'bn-BD';
+        if (bnVoice) utter.voice = bnVoice;
+        utter.rate = 0.92;
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          if (typeof onDone === 'function') onDone();
+        };
+        utter.onend = finish;
+        utter.onerror = finish;
+        window.speechSynthesis.speak(utter);
+      } catch {
+        if (typeof onDone === 'function') onDone();
+      }
+    };
+
+    if (rBnVoice) rBnVoice.classList.toggle('active', speakBnAfter);
 
     const cacheKey = (id) => `hidayah_surah_cache_${id}`;
     const isCached = (s) => !!(s.offlineKey && window.SURAHS_DATA && window.SURAHS_DATA[s.offlineKey]) || !!localStorage.getItem(cacheKey(s.id));
@@ -222,10 +257,12 @@
       if (!ay || !ay.gn) return;
       if (playingAyah === n && isPlaying) {
         audio.pause();
+        cancelBnSpeech();
         isPlaying = false;
         updateAudioUI();
         return;
       }
+      cancelBnSpeech();
       playingAyah = n;
       audio.src = getAudioUrl(ay.gn);
       isPlaying = true;
@@ -241,11 +278,22 @@
 
     audio.addEventListener('ended', () => {
       if (!currentSurahData || !playingAyah) return;
-      if (autoNext && playingAyah < currentSurahData.ayahCount) {
-        playAyah(playingAyah + 1);
+      const ay = currentSurahData.ayahs.find(x => x.n === playingAyah);
+      const goNext = () => {
+        if (!currentSurahData || !playingAyah || !isPlaying) return;
+        if (autoNext && playingAyah < currentSurahData.ayahCount) {
+          playAyah(playingAyah + 1);
+        } else {
+          isPlaying = false;
+          updateAudioUI();
+        }
+      };
+      if (speakBnAfter && ay && ay.bn) {
+        speakBanglaMeaning(ay.bn, () => {
+          if (isPlaying) goNext();
+        });
       } else {
-        isPlaying = false;
-        updateAudioUI();
+        goNext();
       }
     });
 
@@ -314,6 +362,7 @@
 
     if (backBtn) backBtn.addEventListener('click', () => {
       audio.pause();
+      cancelBnSpeech();
       playingAyah = null;
       isPlaying = false;
       readerWrap.classList.add('hidden');
@@ -325,10 +374,20 @@
     if (rPlayAll) rPlayAll.addEventListener('click', () => {
       if (isPlaying) {
         audio.pause();
+        cancelBnSpeech();
         isPlaying = false;
         updateAudioUI();
       } else {
         playAyah(playingAyah || 1);
+      }
+    });
+    if (rBnVoice) rBnVoice.addEventListener('click', () => {
+      speakBnAfter = !speakBnAfter;
+      localStorage.setItem('hidayah_q114_bn_voice', String(speakBnAfter));
+      rBnVoice.classList.toggle('active', speakBnAfter);
+      if (!speakBnAfter) cancelBnSpeech();
+      if (typeof showToast === 'function') {
+        showToast(speakBnAfter ? 'প্রতিটি আয়াতের পর বাংলা অর্থ শোনানো হবে।' : 'বাংলা অর্থ ভয়েস বন্ধ।');
       }
     });
     if (rAutoNext) rAutoNext.addEventListener('click', () => {

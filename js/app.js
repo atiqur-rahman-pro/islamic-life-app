@@ -1203,6 +1203,7 @@ function setupSurahsSection() {
   const jumpBtn = document.getElementById('surah-ayah-jump-btn');
   const playAllBtn = document.getElementById('surah-play-all-btn');
   const autoNextBtn = document.getElementById('toggle-surah-autonext');
+  const bnVoiceBtn = document.getElementById('toggle-surah-bn-voice');
   const qariSelect = document.getElementById('surah-qari-select');
   const miniPlayer = document.getElementById('surah-mini-player');
   const smpTitle = document.getElementById('smp-title');
@@ -1222,6 +1223,7 @@ function setupSurahsSection() {
   let showBn = localStorage.getItem('hidayah_surah_bn') !== 'false';
   let showTr = localStorage.getItem('hidayah_surah_tr') !== 'false';
   let autoNext = localStorage.getItem('hidayah_surah_autonext') !== 'false';
+  let speakBnAfter = localStorage.getItem('hidayah_surah_bn_voice') !== 'false';
   let qari = localStorage.getItem('hidayah_surah_qari') || 'ar.alafasy';
   let arSize = parseFloat(localStorage.getItem('hidayah_surah_ar_size')) || 1.65;
   let bookmarks = {};
@@ -1236,6 +1238,45 @@ function setupSurahsSection() {
 
   if (qariSelect) qariSelect.value = qari;
   if (autoNextBtn) autoNextBtn.classList.toggle('active', autoNext);
+  if (bnVoiceBtn) bnVoiceBtn.classList.toggle('active', speakBnAfter);
+
+  let isSpeakingBn = false;
+  const cancelBnSpeech = () => {
+    isSpeakingBn = false;
+    try {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    } catch {}
+  };
+
+  const speakBanglaMeaning = (text, onDone) => {
+    if (!text || !('speechSynthesis' in window)) {
+      if (typeof onDone === 'function') onDone();
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const voices = window.speechSynthesis.getVoices() || [];
+      const bnVoice = voices.find(v => /^bn(-|_)/i.test(v.lang)) || voices.find(v => /bengali|bangla/i.test(v.name));
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = bnVoice ? bnVoice.lang : 'bn-BD';
+      if (bnVoice) utter.voice = bnVoice;
+      utter.rate = 0.92;
+      isSpeakingBn = true;
+      let finished = false;
+      const doneOnce = () => {
+        if (finished) return;
+        finished = true;
+        isSpeakingBn = false;
+        if (typeof onDone === 'function') onDone();
+      };
+      utter.onend = doneOnce;
+      utter.onerror = doneOnce;
+      window.speechSynthesis.speak(utter);
+    } catch {
+      isSpeakingBn = false;
+      if (typeof onDone === 'function') onDone();
+    }
+  };
 
   const getAudioUrl = (globalNum) => `https://cdn.islamic.network/quran/audio/128/${qari}/${globalNum}.mp3`;
 
@@ -1284,10 +1325,13 @@ function setupSurahsSection() {
     // Toggle pause if clicking same currently playing ayah
     if (playingKey === key && playingAyahNum === ayahNum && isPlaying) {
       audio.pause();
+      cancelBnSpeech();
       isPlaying = false;
       updatePlayerUI();
       return;
     }
+
+    cancelBnSpeech();
 
     // Resume if same ayah paused
     if (playingKey === key && playingAyahNum === ayahNum && !isPlaying && audio.src === getAudioUrl(ay.gn)) {
@@ -1319,14 +1363,27 @@ function setupSurahsSection() {
   audio.addEventListener('ended', () => {
     if (!playingKey || !playingAyahNum) return;
     const surah = data[playingKey];
-    if (autoNext && playingAyahNum < surah.ayahCount) {
-      playAyah(playingKey, playingAyahNum + 1);
-    } else {
-      isPlaying = false;
-      updatePlayerUI();
-      if (playingAyahNum >= surah.ayahCount) {
-        showToast(`${surah.nameBn} সম্পূর্ণ তিলাওয়াত শেষ হয়েছে। আলহামদুলিল্লাহ!`);
+    const ay = surah.ayahs.find(x => x.n === playingAyahNum);
+    const goNext = () => {
+      if (!playingKey || !playingAyahNum || !isPlaying) return;
+      if (autoNext && playingAyahNum < surah.ayahCount) {
+        playAyah(playingKey, playingAyahNum + 1);
+      } else {
+        isPlaying = false;
+        updatePlayerUI();
+        if (playingAyahNum >= surah.ayahCount) {
+          showToast(`${surah.nameBn} সম্পূর্ণ তিলাওয়াত শেষ হয়েছে। আলহামদুলিল্লাহ!`);
+        }
       }
+    };
+
+    if (speakBnAfter && ay && ay.bn) {
+      if (smpSub) smpSub.textContent = `আয়াত ${toBengaliNumber(playingAyahNum)} • বাংলা অর্থ শোনানো হচ্ছে...`;
+      speakBanglaMeaning(ay.bn, () => {
+        if (isPlaying) goNext();
+      });
+    } else {
+      goNext();
     }
   });
 
@@ -1340,12 +1397,23 @@ function setupSurahsSection() {
     playAllBtn.addEventListener('click', () => {
       if (playingKey === activeKey && isPlaying) {
         audio.pause();
+        cancelBnSpeech();
         isPlaying = false;
         updatePlayerUI();
       } else {
         const startNum = playingKey === activeKey && playingAyahNum ? playingAyahNum : (bookmarks[activeKey] || 1);
         playAyah(activeKey, startNum);
       }
+    });
+  }
+
+  if (bnVoiceBtn) {
+    bnVoiceBtn.addEventListener('click', () => {
+      speakBnAfter = !speakBnAfter;
+      localStorage.setItem('hidayah_surah_bn_voice', String(speakBnAfter));
+      bnVoiceBtn.classList.toggle('active', speakBnAfter);
+      if (!speakBnAfter) cancelBnSpeech();
+      showToast(speakBnAfter ? 'প্রতিটি আয়াতের পর বাংলা অর্থ শোনানো হবে।' : 'বাংলা অর্থ ভয়েস বন্ধ।');
     });
   }
 
@@ -1379,6 +1447,7 @@ function setupSurahsSection() {
     if (!playingKey || !playingAyahNum) return;
     if (isPlaying) {
       audio.pause();
+      cancelBnSpeech();
       isPlaying = false;
     } else {
       audio.play().catch(() => showToast('ইন্টারনেট সংযোগ চেক করুন।'));
@@ -1387,13 +1456,16 @@ function setupSurahsSection() {
     updatePlayerUI();
   });
   if (smpPrev) smpPrev.addEventListener('click', () => {
+    cancelBnSpeech();
     if (playingKey && playingAyahNum > 1) playAyah(playingKey, playingAyahNum - 1);
   });
   if (smpNext) smpNext.addEventListener('click', () => {
+    cancelBnSpeech();
     if (playingKey && playingAyahNum < data[playingKey].ayahCount) playAyah(playingKey, playingAyahNum + 1);
   });
   if (smpClose) smpClose.addEventListener('click', () => {
     audio.pause();
+    cancelBnSpeech();
     audio.src = '';
     playingKey = null;
     playingAyahNum = null;
