@@ -189,7 +189,7 @@
 
     if (rBnVoice) rBnVoice.classList.toggle('active', speakBnAfter);
 
-    const cacheKey = (id) => `hidayah_surah_cache_${id}`;
+    const cacheKey = (id) => `hidayah_surah_v2_cache_${id}`;
     const isCached = (s) => !!(s.offlineKey && window.SURAHS_DATA && window.SURAHS_DATA[s.offlineKey]) || !!localStorage.getItem(cacheKey(s.id));
 
     const getAudioUrl = (gn) => `https://cdn.islamic.network/quran/audio/128/${qari}/${gn}.mp3`;
@@ -238,6 +238,14 @@
       });
     }
 
+    const convertTr = (surahId, ayahNum, enTr) => {
+      if (window.QURAN_MADD_OVERRIDES && window.QURAN_MADD_OVERRIDES[surahId] && window.QURAN_MADD_OVERRIDES[surahId][ayahNum]) {
+        return window.QURAN_MADD_OVERRIDES[surahId][ayahNum];
+      }
+      if (typeof window.toBanglaMadd === 'function') return window.toBanglaMadd(enTr);
+      return enTrToBn(enTr);
+    };
+
     async function loadSurahData(meta) {
       // 1. Instant offline for the 4 bundled Surahs
       if (meta.offlineKey && window.SURAHS_DATA && window.SURAHS_DATA[meta.offlineKey]) {
@@ -264,7 +272,7 @@
           gn: au.ayahs[i].number,
           ar: a.text,
           bn: bn.ayahs[i].text,
-          tr: enTrToBn(tr.ayahs[i].text)
+          tr: convertTr(meta.id, a.numberInSurah, tr.ayahs[i].text)
         }))
       };
       try {
