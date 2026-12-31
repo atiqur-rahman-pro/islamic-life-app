@@ -5,6 +5,26 @@ window.setupSpecialAyahsSection = function setupSpecialAyahsSection() {
 
   let activeTab = localStorage.getItem('hidayah_special_tab') || 'baqarah';
   if (!['baqarah', 'hashr', 'kursi'].includes(activeTab)) activeTab = 'baqarah';
+  let qari = localStorage.getItem('hidayah_special_qari') || 'ar.alafasy';
+
+  const QARI_NAMES = {
+    'ar.alafasy': 'মিশারী আল-আফাসী',
+    'ar.husary': 'মাহমুদ আল-হুসারী',
+    'ar.abdulbasitmurattal': 'আব্দুল বাসিত'
+  };
+  const TAB_QUEUES = {
+    baqarah: [292, 293],
+    hashr: [5148, 5149, 5150],
+    kursi: [262]
+  };
+  const audio = new Audio();
+  audio.preload = 'auto';
+  let playingGn = null;
+  let isPlaying = false;
+  let queueMode = false;
+
+  const getUrl = (gn) => `https://cdn.islamic.network/quran/audio/128/${qari}/${gn}.mp3`;
+  const playBtnHTML = (gn, label) => `<button type="button" class="ayah-action-btn sp-play-btn" data-sp-gn="${gn}" style="margin-bottom:0.4rem;">▶ ${label}</button>`;
 
   const baqarahHTML = `
     <div class="qaza-intro-card">
@@ -35,7 +55,15 @@ window.setupSpecialAyahsSection = function setupSpecialAyahsSection() {
 
     <article class="qaza-card">
       <h3>আরবি (আয়াত ২৮৫–২৮৬)</h3>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+        <span style="font-size:0.84rem;color:var(--accent-emerald);font-weight:700;">আয়াত ২৮৫</span>
+        ${playBtnHTML(292, 'শুনুন (২৮৫)')}
+      </div>
       <p class="qaza-arabic">ءَامَنَ ٱلرَّسُولُ بِمَآ أُنزِلَ إِلَيْهِ مِن رَّبِّهِۦ وَٱلْمُؤْمِنُونَ ۚ كُلٌّ ءَامَنَ بِٱللَّهِ وَمَلَـٰٓئِكَتِهِۦ وَكُتُبِهِۦ وَرُسُلِهِۦ لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِۦ ۚ وَقَالُوا۟ سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ ٱلْمَصِيرُ ﴿٢٨٥﴾</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-top:0.65rem;">
+        <span style="font-size:0.84rem;color:var(--accent-emerald);font-weight:700;">আয়াত ২৮৬</span>
+        ${playBtnHTML(293, 'শুনুন (২৮৬)')}
+      </div>
       <p class="qaza-arabic">لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا ٱكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَآ إِن نَّسِينَآ أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَآ إِصْرًا كَمَا حَمَلْتَهُۥ عَلَى ٱلَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِۦ ۖ وَٱعْفُ عَنَّا وَٱغْفِرْ لَنَا وَٱرْحَمْنَآ ۚ أَنتَ مَوْلَىٰنَا فَٱنصُرْنَا عَلَى ٱلْقَوْمِ ٱلْكَـٰفِرِينَ ﴿٢٨٦﴾</p>
     </article>
 
@@ -130,8 +158,20 @@ window.setupSpecialAyahsSection = function setupSpecialAyahsSection() {
 
     <article class="qaza-card">
       <h3>আরবি (আয়াত ২২–২৪)</h3>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+        <span style="font-size:0.84rem;color:var(--accent-emerald);font-weight:700;">আয়াত ২২</span>
+        ${playBtnHTML(5148, 'শুনুন (২২)')}
+      </div>
       <p class="qaza-arabic">هُوَ ٱللَّهُ ٱلَّذِى لَآ إِلَـٰهَ إِلَّا هُوَ ۖ عَـٰلِمُ ٱلْغَيْبِ وَٱلشَّهَـٰدَةِ ۖ هُوَ ٱلرَّحْمَـٰنُ ٱلرَّحِيمُ ﴿٢٢﴾</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-top:0.65rem;">
+        <span style="font-size:0.84rem;color:var(--accent-emerald);font-weight:700;">আয়াত ২৩</span>
+        ${playBtnHTML(5149, 'শুনুন (২৩)')}
+      </div>
       <p class="qaza-arabic">هُوَ ٱللَّهُ ٱلَّذِى لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْمَلِكُ ٱلْقُدُّوسُ ٱلسَّلَـٰمُ ٱلْمُؤْمِنُ ٱلْمُهَيْمِنُ ٱلْعَزِيزُ ٱلْجَبَّارُ ٱلْمُتَكَبِّرُ ۚ سُبْحَـٰنَ ٱللَّهِ عَمَّا يُشْرِكُونَ ﴿٢٣﴾</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-top:0.65rem;">
+        <span style="font-size:0.84rem;color:var(--accent-emerald);font-weight:700;">আয়াত ২৪</span>
+        ${playBtnHTML(5150, 'শুনুন (২৪)')}
+      </div>
       <p class="qaza-arabic">هُوَ ٱللَّهُ ٱلْخَـٰلِقُ ٱلْبَارِئُ ٱلْمُصَوِّرُ ۖ لَهُ ٱلْأَسْمَآءُ ٱلْحُسْنَىٰ ۚ يُسَبِّحُ لَهُۥ مَا فِى ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضِ ۖ وَهُوَ ٱلْعَزِيزُ ٱلْحَكِيمُ ﴿٢٤﴾</p>
     </article>
 
@@ -233,7 +273,10 @@ window.setupSpecialAyahsSection = function setupSpecialAyahsSection() {
     </div>
 
     <article class="qaza-card">
-      <h3>আরবি</h3>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.35rem;">
+        <h3 style="margin:0;">আরবি</h3>
+        ${playBtnHTML(262, 'আয়াতুল কুরসি শুনুন')}
+      </div>
       <p class="qaza-arabic">ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُۥ مَا فِى ٱلسَّمَـٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَىْءٍ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ ۚ وَسِعَ كُرْسِيُّهُ ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضَ ۖ وَلَا يَـُٔودُهُۥ حِفْظُهُمَا ۚ وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ ﴿٢٥٥﴾</p>
     </article>
 
@@ -266,9 +309,67 @@ window.setupSpecialAyahsSection = function setupSpecialAyahsSection() {
     </article>
   `;
 
+  function updatePlayUI() {
+    const playAll = document.getElementById('sp-play-all');
+    if (playAll) {
+      const q = TAB_QUEUES[activeTab] || [];
+      playAll.textContent = isPlaying && q.includes(playingGn) ? '⏸ তিলাওয়াত থামান' : '▶ সব আয়াত একসঙ্গে শুনুন';
+    }
+    host.querySelectorAll('.sp-play-btn').forEach(btn => {
+      const gn = Number(btn.getAttribute('data-sp-gn'));
+      const active = isPlaying && playingGn === gn;
+      btn.classList.toggle('playing', active);
+      if (active) {
+        if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+        btn.textContent = '⏸ থামান';
+      } else if (btn.dataset.origLabel) {
+        btn.textContent = btn.dataset.origLabel;
+      }
+    });
+  }
+
+  function playGn(gn, fromQueue = false) {
+    if (!fromQueue && playingGn === gn && isPlaying) {
+      audio.pause();
+      isPlaying = false;
+      updatePlayUI();
+      return;
+    }
+    queueMode = fromQueue;
+    playingGn = gn;
+    audio.src = getUrl(gn);
+    isPlaying = true;
+    updatePlayUI();
+    audio.play().catch(() => {
+      isPlaying = false;
+      updatePlayUI();
+      if (typeof showToast === 'function') showToast('অডিও শুনতে ইন্টারনেট সংযোগ প্রয়োজন।');
+    });
+  }
+
+  audio.addEventListener('ended', () => {
+    if (queueMode) {
+      const q = TAB_QUEUES[activeTab] || [];
+      const idx = q.indexOf(playingGn);
+      if (idx >= 0 && idx + 1 < q.length) {
+        playGn(q[idx + 1], true);
+        return;
+      }
+    }
+    isPlaying = false;
+    queueMode = false;
+    updatePlayUI();
+  });
+
+  audio.addEventListener('error', () => {
+    isPlaying = false;
+    updatePlayUI();
+    if (typeof showToast === 'function') showToast('অডিও লোড করা যায়নি — ইন্টারনেট চেক করুন।');
+  });
+
   function render() {
     host.innerHTML = `
-      <div class="surah-switcher" role="tablist" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:1rem;">
+      <div class="surah-switcher" role="tablist" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:0.85rem;">
         <button type="button" class="surah-tab-btn ${activeTab === 'baqarah' ? 'active' : ''}" data-spatab="baqarah">
           <span class="st-ar">البقرة</span>
           <span class="st-bn">সূরা আল-বাকারা</span>
@@ -285,6 +386,14 @@ window.setupSpecialAyahsSection = function setupSpecialAyahsSection() {
           <small>সূরা বাকারা (২৫৫)</small>
         </button>
       </div>
+      <div class="surah-toolbar" style="margin-bottom:1rem;">
+        <button type="button" class="toolbar-chip active" id="sp-play-all">▶ সব আয়াত একসঙ্গে শুনুন</button>
+        <select id="sp-qari-select" class="qari-select" aria-label="ক্বারী নির্বাচন করুন">
+          <option value="ar.alafasy" ${qari === 'ar.alafasy' ? 'selected' : ''}>ক্বারী: মিশারী আল-আফাসী</option>
+          <option value="ar.husary" ${qari === 'ar.husary' ? 'selected' : ''}>ক্বারী: মাহমুদ আল-হুসারী</option>
+          <option value="ar.abdulbasitmurattal" ${qari === 'ar.abdulbasitmurattal' ? 'selected' : ''}>ক্বারী: আব্দুল বাসিত</option>
+        </select>
+      </div>
       <div id="special-ayahs-body" style="display:flex;flex-direction:column;gap:1rem;">
         ${activeTab === 'baqarah' ? baqarahHTML : activeTab === 'hashr' ? hashrHTML : kursiHTML}
       </div>
@@ -292,12 +401,43 @@ window.setupSpecialAyahsSection = function setupSpecialAyahsSection() {
 
     host.querySelectorAll('[data-spatab]').forEach(btn => {
       btn.addEventListener('click', () => {
+        audio.pause();
+        isPlaying = false;
+        queueMode = false;
+        playingGn = null;
         activeTab = btn.getAttribute('data-spatab');
         localStorage.setItem('hidayah_special_tab', activeTab);
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
+
+    const playAll = document.getElementById('sp-play-all');
+    if (playAll) playAll.addEventListener('click', () => {
+      const q = TAB_QUEUES[activeTab] || [];
+      if (!q.length) return;
+      if (isPlaying && q.includes(playingGn)) {
+        audio.pause();
+        isPlaying = false;
+        updatePlayUI();
+      } else {
+        playGn(q[0], true);
+      }
+    });
+
+    const qSel = document.getElementById('sp-qari-select');
+    if (qSel) qSel.addEventListener('change', () => {
+      qari = qSel.value;
+      localStorage.setItem('hidayah_special_qari', qari);
+      if (isPlaying && playingGn) playGn(playingGn, queueMode);
+      if (typeof showToast === 'function') showToast(`ক্বারী: ${QARI_NAMES[qari]}`);
+    });
+
+    host.querySelectorAll('.sp-play-btn').forEach(btn => {
+      btn.addEventListener('click', () => playGn(Number(btn.getAttribute('data-sp-gn')), false));
+    });
+
+    updatePlayUI();
   }
 
   render();
